@@ -39,3 +39,32 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## This repo: committed `android/` project
+
+`android/` is committed on purpose so F-Droid can build from source with
+`subdir: android`. That means `expo prebuild` is *not* run in CI:
+
+- `android/app/build.gradle` reads `expo.version` and
+  `expo.android.versionCode` from `app.json`. Never hardcode the version there
+  (that bug shipped every release between 1.5.5 and 1.5.15 as version 1.5.5).
+- `versionCode` follows `major * 10000 + minor * 100 + patch`
+  (`1.6.0` → `10600`) so it always increases.
+- Edits to `android/` survive because the folder is committed, but
+  `npx expo prebuild --clean` would wipe them. Prefer config plugins for new
+  native changes and re-apply the version snippet if the folder is regenerated.
+- CI verifies the built APK's badging against `app.json` before releasing.
+
+## Release checklist
+
+1. Bump `version` in `package.json` and `app.json`, plus
+   `expo.android.versionCode` (scheme above).
+2. Write `release-notes/v<version>.md` (English, becomes the GitHub Release
+   body) and add the entry to `src/changelog.ts`.
+3. Add `fastlane/metadata/android/{en-US,nb-NO}/changelogs/<versionCode>.txt`
+   (short summary, ≤500 chars) for F-Droid.
+4. `npx tsc --noEmit && npx expo lint && npm test` must pass.
+5. Tag: `git tag -a v<version> -m "DockMobile <version>"` and push `master` +
+   the tag. The tag build creates the GitHub Release with the APK and AAB.
+6. To test without releasing, run the **Build Android APK** workflow manually
+   on a branch – branch runs only upload artifacts.

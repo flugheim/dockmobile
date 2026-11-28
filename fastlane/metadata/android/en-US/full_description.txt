@@ -7,6 +7,10 @@ the self-hosted Docker management UI.
 - "Check now" to ask Dockhand for new images on demand
 - Start / stop / restart with confirmation
 - Container details and log viewer with auto-refresh
+- Compose stacks view per environment, with deploy and create
+- Release notes for containers with pending updates
+- Server info: host, CPU, memory, uptime and Docker version
+- Eight color themes (Tokyo Night, Dracula, Nord, Catppuccin, Gruvbox, One Dark, Rosé Pine, Kanagawa)
 - Switch between multiple Docker environments from the home screen
 - API token stored encrypted on the phone (Android Keystore)
 

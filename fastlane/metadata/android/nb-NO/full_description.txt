@@ -7,6 +7,10 @@ plattformen for å styre Docker fra nettleseren.
 - «Sjekk» for å spørre Dockhand om nye images akkurat nå
 - Start / stopp / omstart med bekreftelse
 - Container-detaljer og loggvisning med auto-oppdatering
+- Stack-visning per miljø, med deploy og oppretting av nye stacker
+- Release notes for containere med ventende oppdatering
+- Serverinfo: vert, CPU, minne, oppetid og Docker-versjon
+- Åtte fargetemaer (Tokyo Night, Dracula, Nord, Catppuccin, Gruvbox, One Dark, Rosé Pine, Kanagawa)
 - Bytt mellom flere Docker-miljøer direkte fra hjem-skjermen
 - API-token lagres kryptert på telefonen (Android Keystore)
 

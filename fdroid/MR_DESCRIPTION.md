@@ -16,6 +16,7 @@ Unique features over other Docker clients:
 - One-tap and bulk "update all" container updates.
 - Compose stack management (deploy/restart).
 - Bilingual (English/Norwegian) with automatic system language detection.
+- Eight color themes (Tokyo Night, Dracula, Nord, Catppuccin Mocha, Gruvbox Dark, One Dark, Rosé Pine, Kanagawa).
 
 Screenshots: see fastlane/metadata/android/{en-US,nb-NO}/images/.
 

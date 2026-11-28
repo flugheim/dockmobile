@@ -16,12 +16,16 @@ fast and simple for daily use, with one focus: **keeping your containers updated
   - Dedicated environment cards displaying health status (online/offline), active environment badge, container counts, stopped count, and pending updates.
   - One-tap selection to switch active host and view its containers.
 - **Container list**: Live status (running / stopped / paused), image name, and status text.
-- **Compose stacks**: Browse compose stacks per environment, with container states and pending updates.
+- **Compose stacks**: Browse compose stacks per environment with container states and pending updates. Deploy (optionally pulling images, building and force-recreating), restart and delete stacks, and create new Compose stacks from the app – including environment variables, with secrets masked.
 - **Start / Stop / Restart**: Immediate container lifecycle controls with safety confirmation on stop.
+- **Delete with confirmation**: Containers and stacks are deleted only after typing their name to confirm.
 - **One-tap updates**: Tap "Update" on any container to pull the newest image and recreate it.
 - **"Update all"**: One-button bulk update for every container with a pending image update.
 - **Check for updates**: Query Dockhand on-demand to check Docker registries for new images.
+- **Release notes**: Containers with a pending update link directly to the upstream GitHub releases (GHCR and LinuxServer images).
+- **Server info**: Host IP, platform, CPU, memory, uptime, Docker version and system stats for each environment.
 - **Log viewer**: Auto-refreshing container logs with pause and reload controls.
+- **Themes**: Eight built-in color palettes – Tokyo Night, Dracula, Nord, Catppuccin Mocha, Gruvbox Dark, One Dark, Rosé Pine and Kanagawa.
 - **Encrypted credentials**: API tokens are securely stored on your device (Android Keystore via `expo-secure-store`).
 - **Bilingual**: Seamless English and Norwegian (Bokmål) localization with automatic system language detection or manual override in settings.
 
@@ -34,7 +38,7 @@ fast and simple for daily use, with one focus: **keeping your containers updated
 
 ### Development / building
 - **Node.js 20+** (CI uses Node 20; `npm ci`).
-- **JDK 17** (Gradle toolchain; the project targets Java 17).
+- **JDK 17 or newer** (CI uses 17; JDK 21 works too).
 - **Android SDK** with platform tools and build tools 31+ (`ANDROID_HOME` set).
 - **Expo SDK 57** (see `package.json`).
 
@@ -69,18 +73,24 @@ fast and simple for daily use, with one focus: **keeping your containers updated
   [this link](https://apps.obtainium.imranr.dev/redirect.html?r=obtainium://add/https://github.com/flugheim/dockmobile)
   to add DockMobile to Obtainium, or add `https://github.com/flugheim/dockmobile` manually.
 - **Automated CI/CD**: Every push to `master` and every version tag runs a full test suite and builds a release APK automatically via GitHub Actions.
+- **Testing unreleased work**: open **Actions → Build Android APK → Run workflow**, pick a branch and download the `dockmobile-apk` artifact. Branch runs never create a release.
 
 ## Building the APK
 
 ### Automated GitHub Actions (Recommended)
-Pushing a release tag will automatically build and publish the APK to GitHub Releases:
+Pushing a release tag builds the APK/AAB and publishes a GitHub Release whose body comes from `release-notes/v<version>.md`:
 ```bash
-git tag v1.2.0
-git push origin v1.2.0
+git tag -a v1.6.0 -m "DockMobile 1.6.0"
+git push origin v1.6.0
 ```
 
+### Versioning
+- `app.json` is the single source of truth: Gradle reads `expo.version` and `expo.android.versionCode` at build time. Do not set them in `android/app/build.gradle` (they are intentionally absent).
+- `versionCode` follows `major * 10000 + minor * 100 + patch` (`1.6.0` → `10600`), so it always increases.
+- CI reads the built APK's badging and fails if `versionName`/`versionCode` differ from `app.json`.
+
 ### Building Locally with Gradle
-Prerequisites: JDK 17 and Android SDK configured (`ANDROID_HOME`).
+Prerequisites: JDK 17+ and Android SDK configured (`ANDROID_HOME`).
 
 ```bash
 npm ci
@@ -101,22 +111,29 @@ npx eas-cli build --profile preview --platform android
 ```
 src/
   app/                    # Expo Router screens
-    _layout.tsx           # Root navigation stack and theme provider
+    _layout.tsx           # Root navigation stack (themed, localized titles)
     index.tsx             # Environments Dashboard (home screen)
     containers.tsx        # Container list for selected environment
     stacks.tsx            # Compose stacks for selected environment
+    create-stack.tsx      # Create a new Compose stack
     connect.tsx           # Server & token connection screen
     container/[id].tsx    # Container details and actions
     logs/[id].tsx         # Container log viewer
-    settings.tsx          # Connection settings and language switcher
+    settings.tsx          # Connection settings, language and theme switcher
   api/
     client.ts             # REST client with resilient API normalization
-  components/             # UI components (EnvironmentCard, ContainerCard, etc.)
+  changelog.ts            # In-app changelog text
+  components/             # UI components (EnvironmentCard, ContainerCard, Button, Icon, …)
   i18n/
     translations.ts       # Typed English and Norwegian translations
   state/
-    SettingsContext.tsx   # SecureStore credentials and environment state
-  __tests__/              # Unit tests for API client and translation parity
+    SettingsContext.tsx   # SecureStore credentials, language and theme state
+  theme/
+    palettes.ts           # The eight color palettes
+    styles.ts             # useTheme() and cached per-palette stylesheets
+  utils/
+    releaseNotes.ts       # Maps container images to upstream release pages
+  __tests__/              # API client, i18n parity and palette tests
 ```
 
 ## The API Endpoints Used
@@ -125,12 +142,15 @@ src/
 |---|---|
 | Environments | `GET /api/environments` |
 | Container list | `GET /api/containers?env=<id>` |
+| Container details | `GET /api/containers/<id>/inspect` |
+| Host / system info | `GET /api/host`, `GET /api/system` |
 | Pending updates | `GET /api/containers/pending-updates?env=<id>` |
 | Check now | `POST /api/containers/check-updates?env=<id>` |
 | Update containers | `POST /api/containers/batch-update?env=<id>` (`{containerIds: [...]}`) |
 | Start / stop / restart | `POST /api/containers/<id>/{start,stop,restart}` |
 | Logs | `GET /api/containers/<id>/logs?tail=400` |
-| Compose stacks | `GET /api/stacks?env=<id>` |
+| Compose stacks | `GET /api/stacks?env=<id>`, `GET /api/stacks/<name>/env[/raw]` |
+| Create / deploy / restart / delete stack | `POST /api/stacks`, `POST /api/stacks/<name>/{deploy,restart}`, `DELETE /api/stacks/<name>` |
 
 All requests include `Authorization: Bearer dh_...`.
 
@@ -139,7 +159,7 @@ All requests include `Authorization: Bearer dh_...`.
 ```bash
 npx tsc --noEmit    # TypeScript typechecking
 npx expo lint       # ESLint verification
-npm test            # Client normalization and i18n tests
+npm test            # Client normalization, i18n parity and palette tests
 ```
 
 ## Development & AI assistance

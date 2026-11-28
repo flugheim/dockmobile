@@ -1,0 +1,5 @@
+1.6.0
+- Themes: eight palettes (Tokyo Night, Dracula, Nord, Catppuccin, Gruvbox, One Dark, Rose Pine, Kanagawa).
+- Fix: version number was stuck at 1.5.5; APKs now report the real version.
+- Fix: localized screen titles.
+- Icons are no longer clipped.

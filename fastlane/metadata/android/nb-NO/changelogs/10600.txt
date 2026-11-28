@@ -1,0 +1,5 @@
+1.6.0
+- Temaer: åtte paletter (Tokyo Night, Dracula, Nord, Catppuccin, Gruvbox, One Dark, Rose Pine, Kanagawa).
+- Fiks: versjonsnummeret sto fast på 1.5.5; APK-ene viser nå riktig versjon.
+- Fiks: skjermtitler følger nå språkvalget.
+- Ikoner blir ikke lenger klippet.

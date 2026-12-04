@@ -97,7 +97,7 @@ export default function SettingsScreen() {
         {(['system', 'nb', 'en'] as LangChoice[]).map((choice) => (
           <Button
             key={choice}
-            label={langChoice === choice ? langLabel(choice) : langLabel(choice)}
+            label={langLabel(choice)}
             icon={langChoice === choice ? 'check' : undefined}
             variant={langChoice === choice ? 'primary' : 'secondary'}
             onPress={() => void setLangChoice(choice)}

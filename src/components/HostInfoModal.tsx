@@ -87,7 +87,7 @@ const sectionIcons: Record<string, IconName> = {
   hostname: 'tag',
   ipAddress: 'lan',
   platform: 'cube',
-  arch: 'chip',
+  arch: 'cpu',
   cpus: 'cpu',
   totalMemory: 'memory',
   freeMemory: 'memory',
@@ -299,7 +299,7 @@ export function HostInfoModal({ visible, environment, onClose }: Props) {
 
                 {!host && !system && !error ? (
                   <View style={styles.noDataWrap}>
-                    <Icon name="information" size={28} color={colors.textMuted} />
+                    <Icon name="info" size={28} color={colors.textMuted} />
                     <Text style={styles.muted}>{t('hostInfo_noData')}</Text>
                   </View>
                 ) : null}

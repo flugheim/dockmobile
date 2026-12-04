@@ -98,7 +98,9 @@ export class DockhandClient {
       return data as T;
     } catch (e) {
       if (e instanceof ApiError) throw e;
-      if (e instanceof DOMException && e.name === 'AbortError') {
+      // `DOMException` finnes ikke globalt i React Native/Hermes, og whatwg-fetch
+      // avviser med sin egen lokale polyfill. Sjekk signalet i stedet for typen.
+      if (controller.signal.aborted || (e instanceof Error && e.name === 'AbortError')) {
         throw new ApiError(0, translate(getCurrentLang(), 'err_timeout'));
       }
       const raw = e instanceof Error ? e.message : String(e);

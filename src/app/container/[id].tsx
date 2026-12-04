@@ -151,7 +151,7 @@ export default function ContainerDetailScreen() {
       <View style={styles.infoCard}>
         <Row icon="file" label={t('detail_image')} value={container.image} />
         <Row icon="tag" label={t('detail_id')} value={container.id} />
-        {container.statusText ? <Row icon="information" label={t('detail_status')} value={container.statusText} /> : null}
+        {container.statusText ? <Row icon="info" label={t('detail_status')} value={container.statusText} /> : null}
         {inspect?.Created ? <Row icon="clock" label={t('detail_created')} value={formatDate(inspect.Created)} /> : null}
         {inspect?.State?.StartedAt && inspect.State.StartedAt !== '0001-01-01T00:00:00Z' ? (
           <Row icon="play" label={t('detail_started')} value={formatDate(inspect.State.StartedAt)} />

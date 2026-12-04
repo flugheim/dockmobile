@@ -54,9 +54,7 @@ export const glyphs = {
   copy: '\u{f018f}', // 󰆏
   logout: '\u{f0206}', // 󰈆
   link: '\u{f0337}', // 󰌷
-  information: '\u{f02fc}', // 󰋼
   'shield-check': '\u{f0565}', // 󰕥
-  chip: '\u{f035b}', // 󰍛
   chevronUp: '\u{f0143}', // 󰅃
 } as const;
 

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { View } from 'react-native';
@@ -7,6 +7,9 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { SettingsProvider, useSettings } from '../state/SettingsContext';
 import { font } from '../theme';
 import { useTheme } from '../theme/styles';
+
+/** Fast splash-bakgrunn (brand-navy). Vises til innstillinger og fonter er klare. */
+const SPLASH_BG = '#0b1d3a';
 
 export default function RootLayout() {
   // JetBrainsMono Nerd Font brukes til både tekst og ikoner.
@@ -18,16 +21,30 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <SettingsProvider>
-        {!fontsLoaded && !fontError ? <StartupSplash /> : <RootNavigator />}
+        <Root fontsLoaded={fontsLoaded} fontError={fontError} />
       </SettingsProvider>
     </SafeAreaProvider>
   );
 }
 
-/** Bakgrunn mens fontene lastes, så vi slipper et hvitt blink. */
-function StartupSplash() {
-  const { colors } = useTheme();
-  return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
+function Root({ fontsLoaded, fontError }: { fontsLoaded: boolean; fontError: Error | null }) {
+  const { ready } = useSettings();
+
+  useEffect(() => {
+    if (fontError) {
+      // Ikonene er Nerd Font-glyfer, så uten fonten blir de uleselige. Logg
+      // feilen så den er synlig i loggen, men la appen starte likevel.
+      console.warn('[RootLayout] Fonter kunne ikke lastes:', fontError);
+    }
+  }, [fontError]);
+
+  // Vent til lagrede innstillinger (inkl. tema) er lest, så vi slipper et
+  // blink av feil tema. Fonter kan feile uten å blokkere oppstart.
+  if (!ready || (!fontsLoaded && !fontError)) {
+    return <View style={{ flex: 1, backgroundColor: SPLASH_BG }} />;
+  }
+
+  return <RootNavigator />;
 }
 
 function RootNavigator() {

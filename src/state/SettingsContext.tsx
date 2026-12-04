@@ -41,6 +41,8 @@ function deviceLanguageCode(): string {
 }
 
 interface SettingsValue {
+  /** True når lagrede innstillinger (inkl. tema) er lest fra telefonen. */
+  ready: boolean;
   status: 'loading' | 'disconnected' | 'connected';
   settings: ConnectionSettings | null;
   environments: DockhandEnvironment[];
@@ -82,6 +84,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const [langChoice, setLangChoiceState] = useState<LangChoice>('system');
   const [themeName, setThemeNameState] = useState<ThemeName>(DEFAULT_THEME);
+  const [ready, setReady] = useState(false);
 
   const lang = useMemo(
     () => resolveLang(langChoice, deviceLanguageCode()),
@@ -184,6 +187,8 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
         }
       } catch {
         setStatus('disconnected');
+      } finally {
+        setReady(true);
       }
     })();
   }, [loadEnvironments]);
@@ -263,6 +268,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo<SettingsValue>(
     () => ({
+      ready,
       status,
       settings,
       environments,
@@ -281,6 +287,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
       refreshEnvironments,
     }),
     [
+      ready,
       status,
       settings,
       environments,

@@ -10,7 +10,7 @@ the self-hosted Docker management UI.
 - Compose stacks view per environment, with deploy and create
 - Release notes for containers with pending updates
 - Server info: host, CPU, memory, uptime and Docker version
-- Eight color themes (Tokyo Night, Dracula, Nord, Catppuccin, Gruvbox, One Dark, Rosé Pine, Kanagawa)
+- Nine color themes (Tokyo Night, Dracula, Nord, Catppuccin, Gruvbox, One Dark, Rosé Pine, Kanagawa, DockMobile)
 - Switch between multiple Docker environments from the home screen
 - API token stored encrypted on the phone (Android Keystore)
 

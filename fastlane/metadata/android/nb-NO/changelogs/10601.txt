@@ -1,0 +1,5 @@
+1.6.1
+- Nytt DockMobile brand-tema (navy, blå, cyan, grønn).
+- Nytt app-ikon, monokromt (temaet) ikon, splash og favicon.
+- Fiks: tidsavbrudd viser nå den lokaliserte meldingen.
+- Fiks: ikke lenger et blink av feil tema ved oppstart.

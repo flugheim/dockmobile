@@ -1,5 +1,11 @@
-export const CHANGELOG = `1.6.0
-- Themes: eight built-in palettes (Tokyo Night, Dracula, Nord, Catppuccin Mocha, Gruvbox Dark, One Dark, Rose Pine, Kanagawa) in Settings - Appearance. The choice is stored on the phone and applies immediately.
+export const CHANGELOG = `1.6.1
+- New DockMobile brand theme (navy, blue, cyan, green) in Settings - Appearance.
+- New app icon: navy adaptive icon with cyan/blue logo, themed (monochrome) icon, splash and favicon.
+- Fix: request timeouts now show the localized "Timed out" message instead of a raw error.
+- Fix: no more flash of the default theme on startup - the splash stays until the saved theme is loaded.
+
+1.6.0
+- Themes: nine built-in palettes (Tokyo Night, Dracula, Nord, Catppuccin Mocha, Gruvbox Dark, One Dark, Rose Pine, Kanagawa, DockMobile) in Settings - Appearance. The choice is stored on the phone and applies immediately.
 - Fix: the version shown in Settings now matches the installed app (every Android build since 1.5.5 reported 1.5.5).
 - Fix: screen titles now follow the selected language.
 - Cleanup: environment picker shows a spinner while refreshing, and dead code/lint warnings are gone.

@@ -1,5 +1,9 @@
 # DockMobile
 
+<p align="center">
+  <img src="assets/icon.png" alt="DockMobile icon" width="128" height="128" />
+</p>
+
 An independent Android client for [Dockhand](https://dockhand.pro) – built to be
 fast and simple for daily use, with one focus: **keeping your containers updated**.
 
@@ -25,7 +29,7 @@ fast and simple for daily use, with one focus: **keeping your containers updated
 - **Release notes**: Containers with a pending update link directly to the upstream GitHub releases (GHCR and LinuxServer images).
 - **Server info**: Host IP, platform, CPU, memory, uptime, Docker version and system stats for each environment.
 - **Log viewer**: Auto-refreshing container logs with pause and reload controls.
-- **Themes**: Eight built-in color palettes – Tokyo Night, Dracula, Nord, Catppuccin Mocha, Gruvbox Dark, One Dark, Rosé Pine and Kanagawa.
+- **Themes**: Nine built-in color palettes – Tokyo Night, Dracula, Nord, Catppuccin Mocha, Gruvbox Dark, One Dark, Rosé Pine, Kanagawa and DockMobile.
 - **Encrypted credentials**: API tokens are securely stored on your device (Android Keystore via `expo-secure-store`).
 - **Bilingual**: Seamless English and Norwegian (Bokmål) localization with automatic system language detection or manual override in settings.
 
@@ -129,7 +133,7 @@ src/
   state/
     SettingsContext.tsx   # SecureStore credentials, language and theme state
   theme/
-    palettes.ts           # The eight color palettes
+    palettes.ts           # The nine color palettes
     styles.ts             # useTheme() and cached per-palette stylesheets
   utils/
     releaseNotes.ts       # Maps container images to upstream release pages

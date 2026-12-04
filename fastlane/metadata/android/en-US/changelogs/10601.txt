@@ -1,0 +1,5 @@
+1.6.1
+- New DockMobile brand theme (navy, blue, cyan, green).
+- New app icon, themed (monochrome) icon, splash and favicon.
+- Fix: timeouts show the localized "Timed out" message.
+- Fix: no more wrong-theme flash on startup.

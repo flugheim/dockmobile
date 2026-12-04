@@ -165,7 +165,24 @@ const kanagawa: Palette = {
   overlay: 'rgba(22, 22, 29, 0.82)',
 };
 
-export const palettes = { tokyoNight, dracula, nord, catppuccin, gruvbox, oneDark, rosePine, kanagawa } satisfies Record<string, Palette>;
+/** DockMobile – appens egen brand-palett (navy, blå, cyan, grønn). */
+const dockMobile: Palette = {
+  bg: '#0b1d3a',
+  bgDeep: '#071427',
+  surface: '#13294f',
+  surfaceAlt: '#1b3966',
+  border: '#2a4a80',
+  text: '#eaf2ff',
+  textDim: '#b4c6e0',
+  textMuted: '#6e87ac',
+  accent: '#0a84ff',
+  green: '#22d36b',
+  red: '#ff5c6b',
+  amber: '#00d4c7',
+  overlay: 'rgba(7, 20, 39, 0.82)',
+};
+
+export const palettes = { tokyoNight, dracula, nord, catppuccin, gruvbox, oneDark, rosePine, kanagawa, dockMobile } satisfies Record<string, Palette>;
 
 export type ThemeName = keyof typeof palettes;
 
@@ -190,6 +207,7 @@ export const themeMeta: Record<ThemeName, ThemeMeta> = {
   oneDark: { label: 'One Dark', isDark: true },
   rosePine: { label: 'Rosé Pine', isDark: true },
   kanagawa: { label: 'Kanagawa', isDark: true },
+  dockMobile: { label: 'DockMobile', isDark: true },
 };
 
 /** Er `value` et tema vi kjenner? Brukes ved lesing av lagret valg. */

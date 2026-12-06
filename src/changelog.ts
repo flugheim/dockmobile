@@ -1,4 +1,8 @@
-export const CHANGELOG = `1.6.1
+export const CHANGELOG = `1.6.2
+- Added Spanish and French translations, including system-language detection and manual selection.
+- Updated the Android monochrome launcher icon for themed icon tinting.
+
+1.6.1
 - New DockMobile brand theme (navy, blue, cyan, green) in Settings - Appearance.
 - New app icon: navy adaptive icon with cyan/blue logo, themed (monochrome) icon, splash and favicon.
 - Fix: request timeouts now show the localized "Timed out" message instead of a raw error.

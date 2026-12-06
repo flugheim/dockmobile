@@ -1,0 +1,3 @@
+1.6.2
+- La til spansk og fransk språk.
+- Oppdaterte det monokrome Android-ikonet for tematiserte ikoner.

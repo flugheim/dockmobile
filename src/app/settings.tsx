@@ -68,6 +68,10 @@ export default function SettingsScreen() {
         return 'Norsk';
       case 'en':
         return 'English';
+      case 'es':
+        return 'Español';
+      case 'fr':
+        return 'Français';
       default:
         return t('settings_langSystem');
     }
@@ -94,7 +98,7 @@ export default function SettingsScreen() {
       <Text style={styles.groupTitle}>{t('settings_language')}</Text>
       <View style={styles.card}>
         <Text style={styles.note}>{t('settings_langNote')}</Text>
-        {(['system', 'nb', 'en'] as LangChoice[]).map((choice) => (
+        {(['system', 'nb', 'en', 'es', 'fr'] as LangChoice[]).map((choice) => (
           <Button
             key={choice}
             label={langLabel(choice)}

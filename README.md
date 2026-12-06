@@ -7,6 +7,11 @@
 An independent Android client for [Dockhand](https://dockhand.pro) – built to be
 fast and simple for daily use, with one focus: **keeping your containers updated**.
 
+DockMobile is a personal project, shaped around my own needs for managing Dockhand
+on Android. Feedback and suggestions are always welcome – if you have an idea or
+spot something that could be better, please open an issue. The app has **no ads
+and no telemetry**; your usage is never tracked.
+
 > **Note:** This is a third-party project, not made by Finsys/Dockhand. The app
 > talks to Dockhand's public REST API (documented at
 > [dockhand.pro/manual](https://dockhand.pro/manual), section *API reference*) using
@@ -31,7 +36,7 @@ fast and simple for daily use, with one focus: **keeping your containers updated
 - **Log viewer**: Auto-refreshing container logs with pause and reload controls.
 - **Themes**: Nine built-in color palettes – Tokyo Night, Dracula, Nord, Catppuccin Mocha, Gruvbox Dark, One Dark, Rosé Pine, Kanagawa and DockMobile.
 - **Encrypted credentials**: API tokens are securely stored on your device (Android Keystore via `expo-secure-store`).
-- **Bilingual**: Seamless English and Norwegian (Bokmål) localization with automatic system language detection or manual override in settings.
+- **Localization**: English, Norwegian (Bokmål), Spanish and French, with automatic system language detection or manual override in settings.
 
 ## Requirements
 

@@ -6,15 +6,15 @@ import {
   Text,
   View,
 } from 'react-native';
-import { Redirect, Stack, useRouter, useFocusEffect } from 'expo-router';
-import { DockhandClient } from '../api/client';
-import { EnvironmentCard } from '../components/EnvironmentCard';
-import { Button, EmptyState, ErrorBanner } from '../components/ui';
-import { useSettings } from '../state/SettingsContext';
-import type { DockhandEnvironment, EnvironmentOverview } from '../types';
-import { radius } from '../theme';
-import type { Palette } from '../theme/palettes';
-import { useTheme, useThemedStyles } from '../theme/styles';
+import { Redirect, useRouter, useFocusEffect } from 'expo-router';
+import { DockhandClient } from '../../api/client';
+import { EnvironmentCard } from '../../components/EnvironmentCard';
+import { EmptyState, ErrorBanner } from '../../components/ui';
+import { useSettings } from '../../state/SettingsContext';
+import type { DockhandEnvironment, EnvironmentOverview } from '../../types';
+import { radius } from '../../theme';
+import type { Palette } from '../../theme/palettes';
+import { useTheme, useThemedStyles } from '../../theme/styles';
 
 export default function EnvironmentsDashboardScreen() {
   const {
@@ -182,7 +182,7 @@ export default function EnvironmentsDashboardScreen() {
 
   const handleSelectEnv = async (env: DockhandEnvironment) => {
     await selectEnvironment(env);
-    router.push('/containers');
+    router.navigate('/containers');
   };
 
   if (status === 'disconnected') {
@@ -205,20 +205,6 @@ export default function EnvironmentsDashboardScreen() {
 
   return (
     <View style={styles.flex}>
-      <Stack.Screen
-        options={{
-          title: t('overview_title'),
-          headerRight: () => (
-            <Button
-              label={t('nav_settings')}
-              variant="ghost"
-              small
-              onPress={() => router.push('/settings')}
-            />
-          ),
-        }}
-      />
-
       {/* Global Metrics Bar */}
       <View style={styles.metricsContainer}>
         <View style={styles.metricCard}>
@@ -273,15 +259,6 @@ export default function EnvironmentsDashboardScreen() {
               : t('overview_envCount_other', { n: environments.length })}
           </Text>
         </View>
-        {environments.length > 0 ? (
-          <Button
-            label={t('nav_stacks')}
-            variant="ghost"
-            small
-            onPress={() => router.push('/stacks')}
-            testID="open-stacks"
-          />
-        ) : null}
       </View>
 
       {globalError ? (

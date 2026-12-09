@@ -1,29 +1,30 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useLayoutEffect, useMemo, useState } from 'react';
 import {
+  ActivityIndicator,
   Alert,
   FlatList,
-  Pressable,
   RefreshControl,
   StyleSheet,
   View,
   Linking,
 } from 'react-native';
-import { Redirect, Stack, useRouter, useFocusEffect } from 'expo-router';
+import { Redirect, useNavigation, useRouter, useFocusEffect } from 'expo-router';
 
-import { ContainerCard } from '../components/ContainerCard';
-import { ConfirmDeleteModal } from '../components/ConfirmDeleteModal';
-import { EnvironmentPicker } from '../components/EnvironmentPicker';
-import { HostInfoModal } from '../components/HostInfoModal';
-import { Button, EmptyState, ErrorBanner, IconButton } from '../components/ui';
-import { Icon } from '../components/Icon';
-import { Text } from '../components/Text';
-import { useSettings } from '../state/SettingsContext';
-import type { TransKey } from '../i18n/translations';
-import type { Container, DockhandEnvironment } from '../types';
-import { alpha, radius } from '../theme';
-import type { Palette } from '../theme/palettes';
-import { useTheme, useThemedStyles } from '../theme/styles';
-import { releaseNotesUrl } from '../utils/releaseNotes';
+import { ContainerCard } from '../../components/ContainerCard';
+import { ConfirmDeleteModal } from '../../components/ConfirmDeleteModal';
+import { EnvironmentPicker } from '../../components/EnvironmentPicker';
+import { EnvironmentSwitcher } from '../../components/EnvironmentSwitcher';
+import { HostInfoModal } from '../../components/HostInfoModal';
+import { Button, EmptyState, ErrorBanner, IconButton } from '../../components/ui';
+import { Icon } from '../../components/Icon';
+import { Text } from '../../components/Text';
+import { useSettings } from '../../state/SettingsContext';
+import type { TransKey } from '../../i18n/translations';
+import type { Container, DockhandEnvironment } from '../../types';
+import { alpha, radius } from '../../theme';
+import type { Palette } from '../../theme/palettes';
+import { useTheme, useThemedStyles } from '../../theme/styles';
+import { releaseNotesUrl } from '../../utils/releaseNotes';
 
 type Filter = 'all' | 'running' | 'stopped' | 'updates';
 
@@ -40,6 +41,7 @@ export default function ContainersScreen() {
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const router = useRouter();
+  const navigation = useNavigation();
 
   const [containers, setContainers] = useState<Container[]>([]);
   const [filter, setFilter] = useState<Filter>('all');
@@ -117,7 +119,7 @@ export default function ContainersScreen() {
     }, [load]),
   );
 
-  async function checkForUpdates() {
+  const checkForUpdates = useCallback(async () => {
     if (!client) return;
     setCheckingUpdates(true);
     try {
@@ -137,7 +139,7 @@ export default function ContainersScreen() {
     } finally {
       setCheckingUpdates(false);
     }
-  }
+  }, [client, containers, t]);
 
   async function updateContainers(ids: string[]) {
     if (!client) return;
@@ -204,6 +206,51 @@ export default function ContainersScreen() {
       });
   }
 
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      headerTitle: () => (
+        <EnvironmentSwitcher
+          name={settings?.envName ?? t('list_envFallback')}
+          onPress={openEnvironmentPicker}
+        />
+      ),
+      headerRight: () => (
+        <View style={styles.headerActions}>
+          <IconButton
+            icon="info"
+            size={16}
+            accessibilityLabel={t('hostInfo_title')}
+            onPress={() => setInfoOpen(true)}
+            variant="ghost"
+            testID="info-button"
+          />
+          {checkingUpdates ? (
+            <ActivityIndicator size="small" color={colors.text} style={styles.headerSpinner} />
+          ) : (
+            <IconButton
+              icon="refresh"
+              size={16}
+              accessibilityLabel={t('list_check')}
+              onPress={() => void checkForUpdates()}
+              variant="ghost"
+              testID="check-updates"
+            />
+          )}
+        </View>
+      ),
+    });
+  }, [
+    navigation,
+    settings?.envName,
+    openEnvironmentPicker,
+    checkingUpdates,
+    checkForUpdates,
+    colors.text,
+    styles,
+    t,
+  ]);
+
+
   if (status === 'disconnected') {
     return <Redirect href="/connect" />;
   }
@@ -211,7 +258,6 @@ export default function ContainersScreen() {
   if (loading && containers.length === 0) {
     return (
       <View style={[styles.flex, styles.center]}>
-        <Stack.Screen options={{ title: t('nav_containers') }} />
         <Text style={styles.muted}>{t('list_loading')}</Text>
       </View>
     );
@@ -221,81 +267,6 @@ export default function ContainersScreen() {
 
   return (
     <View style={styles.flex}>
-      <Stack.Screen
-        options={{
-          title: settings?.envName ?? t('nav_containers'),
-          headerRight: () => (
-            <Button
-              label={t('nav_settings')}
-              variant="ghost"
-              small
-              onPress={() => router.push('/settings')}
-            />
-          ),
-        }}
-      />
-      <View style={styles.topBar}>
-        <Pressable
-          style={styles.envButton}
-          onPress={() => {
-            void refreshEnvironments();
-            setPickerOpen(true);
-          }}
-          testID="env-switcher"
-        >
-          <View style={styles.topBarText}>
-            <Text style={styles.envName} numberOfLines={1}>
-              {settings?.envName ?? t('list_envFallback')}
-            </Text>
-            <Text style={styles.meta}>
-              {lastUpdated
-                ? t('list_updatedAt', {
-                    time: lastUpdated.toLocaleTimeString(timeLocale, {
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    }),
-                  })
-                : ' '}
-            </Text>
-          </View>
-          <IconButton
-            icon="chevronDown"
-            size={14}
-            accessibilityLabel={t('settings_switchEnv')}
-            onPress={() => {
-              openEnvironmentPicker();
-            }}
-            variant="ghost"
-          />
-        </Pressable>
-        <View style={styles.topBarActions}>
-          <IconButton
-            icon="info"
-            size={16}
-            accessibilityLabel={t('hostInfo_title')}
-            onPress={() => setInfoOpen(true)}
-            variant="ghost"
-            testID="info-button"
-          />
-          <Button
-            label={t('nav_stacks')}
-            variant="ghost"
-            small
-            onPress={() => router.push('/stacks')}
-            testID="open-stacks"
-          />
-          <Button
-            label={t('list_check')}
-            icon="refresh"
-            variant="secondary"
-            small
-            loading={checkingUpdates}
-            onPress={() => void checkForUpdates()}
-            testID="check-updates"
-          />
-        </View>
-      </View>
-
       <EnvironmentPicker
         visible={pickerOpen}
         environments={environments}
@@ -306,6 +277,14 @@ export default function ContainersScreen() {
       />
 
       <HostInfoModal visible={infoOpen} environment={currentEnv} onClose={() => setInfoOpen(false)} />
+
+      {lastUpdated ? (
+        <Text style={styles.updated}>
+          {t('list_updatedAt', {
+            time: lastUpdated.toLocaleTimeString(timeLocale, { hour: '2-digit', minute: '2-digit' }),
+          })}
+        </Text>
+      ) : null}
 
       {withUpdates.length > 0 ? (
         <View style={styles.updateBanner}>
@@ -409,20 +388,9 @@ const makeStyles = (colors: Palette) =>
   flex: { flex: 1, backgroundColor: colors.bg },
   center: { alignItems: 'center', justifyContent: 'center' },
   muted: { color: colors.textDim },
-  topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 12,
-    paddingTop: 10,
-    paddingBottom: 6,
-    gap: 6,
-  },
-  topBarText: { flex: 1 },
-  envButton: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  envName: { color: colors.text, fontSize: 15, fontWeight: '800' },
-  meta: { color: colors.textDim, fontSize: 11, marginTop: 2 },
-  topBarActions: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  headerActions: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  headerSpinner: { paddingHorizontal: 8 },
+  updated: { color: colors.textMuted, fontSize: 11, paddingHorizontal: 12, paddingBottom: 4 },
   updateBanner: {
     marginHorizontal: 12,
     marginTop: 3,

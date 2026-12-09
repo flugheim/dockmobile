@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { View } from 'react-native';
@@ -30,7 +30,7 @@ export default function RootLayout() {
 function Root({ fontsLoaded, fontError }: { fontsLoaded: boolean; fontError: Error | null }) {
   const { ready } = useSettings();
 
-  useEffect(() => {
+  React.useEffect(() => {
     if (fontError) {
       // Ikonene er Nerd Font-glyfer, så uten fonten blir de uleselige. Logg
       // feilen så den er synlig i loggen, men la appen starte likevel.
@@ -63,14 +63,12 @@ function RootNavigator() {
           contentStyle: { backgroundColor: colors.bg },
         }}
       >
-        <Stack.Screen name="index" options={{ title: t('nav_environments') }} />
-        <Stack.Screen name="containers" options={{ title: t('nav_containers') }} />
+        {/* Fanene (Miljøer, Containere, Stacker, Innstillinger) har egen header. */}
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="connect" options={{ headerShown: false }} />
         <Stack.Screen name="container/[id]" options={{ title: t('nav_container') }} />
         <Stack.Screen name="logs/[id]" options={{ title: t('nav_logs') }} />
-        <Stack.Screen name="stacks" options={{ title: t('nav_stacks') }} />
         <Stack.Screen name="create-stack" options={{ title: t('nav_createStack') }} />
-        <Stack.Screen name="settings" options={{ title: t('nav_settings') }} />
       </Stack>
     </>
   );

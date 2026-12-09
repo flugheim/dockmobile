@@ -1,16 +1,16 @@
-import { Stack, useFocusEffect } from 'expo-router';
+import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Constants from 'expo-constants';
-import { Button } from '../components/ui';
-import { Icon } from '../components/Icon';
-import { Text } from '../components/Text';
-import { useSettings } from '../state/SettingsContext';
-import type { LangChoice } from '../i18n/translations';
-import { CHANGELOG } from '../changelog';
-import { alpha, radius } from '../theme';
-import { palettes, THEME_NAMES, themeMeta, type Palette } from '../theme/palettes';
-import { useTheme, useThemedStyles } from '../theme/styles';
+import { Button } from '../../components/ui';
+import { Icon } from '../../components/Icon';
+import { Text } from '../../components/Text';
+import { useSettings } from '../../state/SettingsContext';
+import type { LangChoice } from '../../i18n/translations';
+import { CHANGELOG } from '../../changelog';
+import { alpha, radius } from '../../theme';
+import { palettes, THEME_NAMES, themeMeta, type Palette } from '../../theme/palettes';
+import { useTheme, useThemedStyles } from '../../theme/styles';
 
 export default function SettingsScreen() {
   const {
@@ -79,7 +79,6 @@ export default function SettingsScreen() {
 
   return (
     <ScrollView style={styles.flex} contentContainerStyle={styles.content}>
-      <Stack.Screen options={{ title: t('nav_settings') }} />
       <Text style={styles.groupTitle}>{t('settings_connection')}</Text>
       <View style={styles.card}>
         <Row label={t('settings_server')} value={settings?.baseUrl ?? '–'} />

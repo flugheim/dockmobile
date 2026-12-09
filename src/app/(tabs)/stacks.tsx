@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useLayoutEffect, useMemo, useState } from 'react';
 import {
   Alert,
   FlatList,
@@ -9,20 +9,21 @@ import {
   Switch,
   View,
 } from 'react-native';
-import { Redirect, Stack, useRouter, useFocusEffect } from 'expo-router';
+import { Redirect, useNavigation, useRouter, useFocusEffect } from 'expo-router';
 
-import { StackCard } from '../components/StackCard';
-import { ConfirmDeleteModal } from '../components/ConfirmDeleteModal';
-import { EnvironmentPicker } from '../components/EnvironmentPicker';
-import { HostInfoModal } from '../components/HostInfoModal';
-import { Button, EmptyState, ErrorBanner, IconButton } from '../components/ui';
-import { Icon } from '../components/Icon';
-import { Text } from '../components/Text';
-import { useSettings } from '../state/SettingsContext';
-import type { ComposeStack, DockhandEnvironment } from '../types';
-import { radius } from '../theme';
-import type { Palette } from '../theme/palettes';
-import { useTheme, useThemedStyles } from '../theme/styles';
+import { StackCard } from '../../components/StackCard';
+import { ConfirmDeleteModal } from '../../components/ConfirmDeleteModal';
+import { EnvironmentPicker } from '../../components/EnvironmentPicker';
+import { EnvironmentSwitcher } from '../../components/EnvironmentSwitcher';
+import { HostInfoModal } from '../../components/HostInfoModal';
+import { Button, EmptyState, ErrorBanner, IconButton } from '../../components/ui';
+import { Icon } from '../../components/Icon';
+import { Text } from '../../components/Text';
+import { useSettings } from '../../state/SettingsContext';
+import type { ComposeStack, DockhandEnvironment } from '../../types';
+import { radius } from '../../theme';
+import type { Palette } from '../../theme/palettes';
+import { useTheme, useThemedStyles } from '../../theme/styles';
 
 export default function StacksScreen() {
   const { client, settings, status, environments, selectEnvironment, t, lang, refreshEnvironments } =
@@ -31,6 +32,7 @@ export default function StacksScreen() {
   const styles = useThemedStyles(makeStyles);
   const modalStyles = useThemedStyles(makeModalStyles);
   const router = useRouter();
+  const navigation = useNavigation();
 
   const [stacks, setStacks] = useState<ComposeStack[]>([]);
   const [loading, setLoading] = useState(true);
@@ -165,6 +167,37 @@ export default function StacksScreen() {
     [stacks],
   );
 
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      headerTitle: () => (
+        <EnvironmentSwitcher
+          name={settings?.envName ?? t('list_envFallback')}
+          onPress={openEnvironmentPicker}
+        />
+      ),
+      headerRight: () => (
+        <View style={styles.headerActions}>
+          <IconButton
+            icon="info"
+            size={16}
+            accessibilityLabel={t('hostInfo_title')}
+            onPress={() => setInfoOpen(true)}
+            variant="ghost"
+            testID="info-button"
+          />
+          <IconButton
+            icon="plus"
+            size={16}
+            accessibilityLabel={t('stack_create')}
+            onPress={() => router.push('/create-stack')}
+            variant="primary"
+            testID="create-stack"
+          />
+        </View>
+      ),
+    });
+  }, [navigation, settings?.envName, openEnvironmentPicker, router, styles, t]);
+
   if (status === 'disconnected') {
     return <Redirect href="/connect" />;
   }
@@ -172,7 +205,6 @@ export default function StacksScreen() {
   if (loading && stacks.length === 0) {
     return (
       <View style={[styles.flex, styles.center]}>
-        <Stack.Screen options={{ title: t('nav_stacks') }} />
         <Text style={styles.muted}>{t('list_loading')}</Text>
       </View>
     );
@@ -182,19 +214,6 @@ export default function StacksScreen() {
 
   return (
     <View style={styles.flex}>
-      <Stack.Screen
-        options={{
-          title: settings?.envName ?? t('nav_stacks'),
-          headerRight: () => (
-            <Button
-              label={t('nav_settings')}
-              variant="ghost"
-              small
-              onPress={() => router.push('/settings')}
-            />
-          ),
-        }}
-      />
       <EnvironmentPicker
         visible={pickerOpen}
         environments={environments}
@@ -214,65 +233,16 @@ export default function StacksScreen() {
         keyExtractor={(s) => s.name}
         contentContainerStyle={styles.list}
         ListHeaderComponent={
-          <View style={styles.listHeader}>
-            <Pressable
-              style={styles.envButton}
-              onPress={() => {
-                openEnvironmentPicker();
-              }}
-              testID="env-switcher"
-            >
-              <View style={styles.topBarText}>
-                <Text style={styles.envName} numberOfLines={1}>
-                  {settings?.envName ?? t('list_envFallback')}
-                </Text>
-                <Text style={styles.meta}>
-                  {lastUpdated
-                    ? t('list_updatedAt', {
-                        time: lastUpdated.toLocaleTimeString(timeLocale, {
-                          hour: '2-digit',
-                          minute: '2-digit',
-                        }),
-                      })
-                    : ' '}
-                </Text>
-              </View>
-              <IconButton
-                icon="chevronDown"
-                size={14}
-                accessibilityLabel={t('settings_switchEnv')}
-                onPress={() => {
-                  void refreshEnvironments();
-                  setPickerOpen(true);
-                }}
-                variant="ghost"
-              />
-            </Pressable>
-            <View style={styles.topBarActions}>
-              <IconButton
-                icon="info"
-                size={16}
-                accessibilityLabel={t('hostInfo_title')}
-                onPress={() => setInfoOpen(true)}
-                variant="ghost"
-                testID="info-button"
-              />
-              <Button
-                label={t('stack_create')}
-                icon="plus"
-                variant="primary"
-                small
-                onPress={() => router.push('/create-stack')}
-                testID="create-stack"
-              />
-              <Button
-                label={t('nav_containers')}
-                variant="ghost"
-                small
-                onPress={() => router.replace('/containers')}
-              />
-            </View>
-          </View>
+          lastUpdated ? (
+            <Text style={styles.updated}>
+              {t('list_updatedAt', {
+                time: lastUpdated.toLocaleTimeString(timeLocale, {
+                  hour: '2-digit',
+                  minute: '2-digit',
+                }),
+              })}
+            </Text>
+          ) : null
         }
         refreshControl={
           <RefreshControl
@@ -382,12 +352,8 @@ const makeStyles = (colors: Palette) =>
   center: { alignItems: 'center', justifyContent: 'center' },
   muted: { color: colors.textDim },
   listView: { flex: 1, minHeight: 0 },
-  listHeader: { paddingTop: 12, paddingBottom: 10, gap: 8 },
-  topBarText: { flex: 1 },
-  envButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  envName: { color: colors.text, fontSize: 16, fontWeight: '800' },
-  meta: { color: colors.textDim, fontSize: 11, marginTop: 2 },
-  topBarActions: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  headerActions: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  updated: { color: colors.textMuted, fontSize: 11, paddingTop: 8, paddingBottom: 2 },
   list: { paddingHorizontal: 16, paddingBottom: 32 },
 });
 

@@ -3,12 +3,12 @@ import {
   FlatList,
   RefreshControl,
   StyleSheet,
-  Text,
   View,
 } from 'react-native';
 import { Redirect, useRouter, useFocusEffect } from 'expo-router';
 import { DockhandClient } from '../../api/client';
 import { EnvironmentCard } from '../../components/EnvironmentCard';
+import { Text } from '../../components/Text';
 import { EmptyState, ErrorBanner } from '../../components/ui';
 import { useSettings } from '../../state/SettingsContext';
 import type { DockhandEnvironment, EnvironmentOverview } from '../../types';

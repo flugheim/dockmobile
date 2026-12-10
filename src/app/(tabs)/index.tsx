@@ -205,21 +205,16 @@ export default function EnvironmentsDashboardScreen() {
 
   return (
     <View style={styles.flex}>
-      {/* Global Metrics Bar */}
-      <View style={styles.metricsContainer}>
-        <View style={styles.metricCard}>
-          <Text style={[styles.metricNumber, { color: colors.green }]}>
-            {totals.totalRunning}
+      {/* Kompakt oppsummering av alle miljøer */}
+      <View style={styles.metricsRow}>
+        <View style={styles.metric}>
+          <Text style={[styles.metricNumber, { color: colors.green }]}>{totals.totalRunning}</Text>
+          <Text style={styles.metricLabel} numberOfLines={1}>
+            {t('overview_runningTotal')}
           </Text>
-          <Text style={styles.metricLabel}>{t('overview_runningTotal')}</Text>
         </View>
-
-        <View
-          style={[
-            styles.metricCard,
-            totals.totalStopped > 0 && styles.metricCardAlertStopped,
-          ]}
-        >
+        <View style={styles.metricDivider} />
+        <View style={styles.metric}>
           <Text
             style={[
               styles.metricNumber,
@@ -228,15 +223,12 @@ export default function EnvironmentsDashboardScreen() {
           >
             {totals.totalStopped}
           </Text>
-          <Text style={styles.metricLabel}>{t('overview_stoppedTotal')}</Text>
+          <Text style={styles.metricLabel} numberOfLines={1}>
+            {t('overview_stoppedTotal')}
+          </Text>
         </View>
-
-        <View
-          style={[
-            styles.metricCard,
-            totals.totalUpdates > 0 && styles.metricCardAlertUpdates,
-          ]}
-        >
+        <View style={styles.metricDivider} />
+        <View style={styles.metric}>
           <Text
             style={[
               styles.metricNumber,
@@ -245,21 +237,18 @@ export default function EnvironmentsDashboardScreen() {
           >
             {totals.totalUpdates}
           </Text>
-          <Text style={styles.metricLabel}>{t('overview_updatesTotal')}</Text>
-        </View>
-      </View>
-
-      {/* Header text */}
-      <View style={styles.sectionHeader}>
-        <View style={styles.sectionHeaderText}>
-          <Text style={styles.sectionTitle}>{t('nav_environments')}</Text>
-          <Text style={styles.sectionSubtitle}>
-            {environments.length === 1
-              ? t('overview_envCount_one')
-              : t('overview_envCount_other', { n: environments.length })}
+          <Text style={styles.metricLabel} numberOfLines={1}>
+            {t('overview_updatesTotal')}
           </Text>
         </View>
       </View>
+
+      {/* Miljøtelling */}
+      <Text style={styles.listMeta}>
+        {environments.length === 1
+          ? t('overview_envCount_one')
+          : t('overview_envCount_other', { n: environments.length })}
+      </Text>
 
       {globalError ? (
         <ErrorBanner message={globalError} onRetry={() => void loadAll(true)} />
@@ -301,62 +290,37 @@ export default function EnvironmentsDashboardScreen() {
 const makeStyles = (colors: Palette) =>
   StyleSheet.create({
   flex: { flex: 1, backgroundColor: colors.bg },
-  metricsContainer: {
+  metricsRow: {
     flexDirection: 'row',
-    gap: 12,
-    paddingHorizontal: 16,
-    paddingTop: 16,
-    paddingBottom: 8,
-  },
-  metricCard: {
-    flex: 1,
+    alignItems: 'center',
+    marginHorizontal: 12,
+    marginTop: 10,
+    paddingVertical: 8,
     backgroundColor: colors.surface,
     borderColor: colors.border,
     borderWidth: 1,
     borderRadius: radius.md,
-    paddingVertical: 14,
-    paddingHorizontal: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
-  metricCardAlertStopped: {
-    borderColor: 'rgba(248,81,73,0.35)',
-    backgroundColor: 'rgba(248,81,73,0.06)',
-  },
-  metricCardAlertUpdates: {
-    borderColor: 'rgba(210,153,34,0.35)',
-    backgroundColor: 'rgba(210,153,34,0.06)',
-  },
+  metric: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 1 },
+  metricDivider: { width: StyleSheet.hairlineWidth, alignSelf: 'stretch', backgroundColor: colors.border },
   metricNumber: {
-    fontSize: 24,
+    fontSize: 18,
     fontWeight: '800',
-    marginBottom: 2,
   },
   metricLabel: {
-    fontSize: 12,
+    fontSize: 10.5,
     color: colors.textDim,
     fontWeight: '600',
   },
-  sectionHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    gap: 8,
-  },
-  sectionHeaderText: { flex: 1 },
-  sectionTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: colors.text,
-  },
-  sectionSubtitle: {
-    fontSize: 13,
-    color: colors.textDim,
+  listMeta: {
+    color: colors.textMuted,
+    fontSize: 10.5,
+    paddingHorizontal: 12,
+    paddingTop: 6,
+    paddingBottom: 4,
   },
   list: {
-    paddingHorizontal: 16,
-    paddingBottom: 32,
+    paddingHorizontal: 12,
+    paddingBottom: 16,
   },
 });

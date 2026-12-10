@@ -54,7 +54,6 @@ const en = {
   overview_updatesBadge: '{n} updates',
   overview_allHealthy: 'All running normally',
   overview_errorFetching: 'Failed to fetch status',
-  overview_tapToOpen: 'Tap to view containers',
   overview_active: 'Active',
 
   // Serverinfo
@@ -322,7 +321,6 @@ const nb: Record<TransKey, string> = {
   overview_updatesBadge: '{n} oppdateringer',
   overview_allHealthy: 'Alt kjører normalt',
   overview_errorFetching: 'Kunne ikke hente status',
-  overview_tapToOpen: 'Trykk for å se containere',
   overview_active: 'Aktiv',
 
   // Serverinfo
@@ -575,7 +573,6 @@ const es: Record<TransKey, string> = {
   overview_updatesBadge: "{n} actualizaciones",
   overview_allHealthy: "Todo funcionando normalmente",
   overview_errorFetching: "No se pudo recuperar el estado",
-  overview_tapToOpen: "Toque para ver los contenedores",
   overview_active: "Activo",
   hostInfo_title: "información del servidor",
   hostInfo_loading: "Cargando información del servidor...",
@@ -811,7 +808,6 @@ const fr: Record<TransKey, string> = {
   overview_updatesBadge: "{n} mises à jour",
   overview_allHealthy: "Tout fonctionne normalement",
   overview_errorFetching: "Échec de la récupération du statut",
-  overview_tapToOpen: "Appuyez pour afficher les conteneurs",
   overview_active: "Actif",
   hostInfo_title: "Informations sur le serveur",
   hostInfo_loading: "Chargement des informations sur le serveur…",

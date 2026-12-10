@@ -33,7 +33,7 @@ function Badge({
         { backgroundColor: alpha(color, 0.12), borderColor: alpha(color, 0.55) },
       ]}
     >
-      <Icon name={icon} size={12} color={color} />
+      <Icon name={icon} size={10} color={color} />
       <Text style={[styles.badgeText, { color }]}>{label}</Text>
     </View>
   );
@@ -75,9 +75,13 @@ export function EnvironmentCard({ overview, isActive, onPress }: Props) {
           ) : null}
         </View>
 
-        <Text style={[styles.statusText, { color: statusColor }]}>
-          {isOffline ? t('overview_envOffline') : t('overview_envOnline')}
-        </Text>
+        <View style={styles.statusRow}>
+          <View style={[styles.statusDot, { backgroundColor: statusColor }]} />
+          <Text style={[styles.statusText, { color: statusColor }]}>
+            {isOffline ? t('overview_envOffline') : t('overview_envOnline')}
+          </Text>
+          <Icon name="chevronRight" size={14} color={colors.textMuted} />
+        </View>
       </View>
 
       {error ? (
@@ -124,18 +128,12 @@ export function EnvironmentCard({ overview, isActive, onPress }: Props) {
                   ? t('overview_containerCount_one')
                   : t('overview_containerCount_other', { n: totalContainers })}
             </Text>
-            <View style={styles.footerActions}>
-              <IconButton
-                icon="info"
-                size={15}
-                accessibilityLabel={t('hostInfo_title')}
-                onPress={() => setInfoOpen(true)}
-              />
-              <View style={styles.tapPrompt}>
-                <Text style={styles.tapPromptText}>{t('overview_tapToOpen')}</Text>
-                <Icon name="arrowRight" size={13} color={colors.accent} />
-              </View>
-            </View>
+            <IconButton
+              icon="info"
+              size={14}
+              accessibilityLabel={t('hostInfo_title')}
+              onPress={() => setInfoOpen(true)}
+            />
           </View>
         </View>
       )}
@@ -151,8 +149,10 @@ const makeStyles = (colors: Palette) =>
     borderColor: colors.border,
     borderWidth: 1,
     borderRadius: radius.md,
-    padding: 13,
-    marginBottom: 10,
+    paddingHorizontal: 11,
+    paddingTop: 9,
+    paddingBottom: 7,
+    marginBottom: 8,
   },
   activeCard: {
     borderColor: alpha(colors.accent, 0.7),
@@ -165,7 +165,8 @@ const makeStyles = (colors: Palette) =>
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 10,
+    marginBottom: 6,
+    gap: 8,
   },
   titleRow: {
     flexDirection: 'row',
@@ -196,60 +197,44 @@ const makeStyles = (colors: Palette) =>
     fontSize: 11,
     fontWeight: '700',
   },
+  statusRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  statusDot: { width: 6, height: 6, borderRadius: 3 },
   statusText: {
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: '600',
   },
   body: {
-    gap: 10,
+    gap: 6,
   },
   metricsRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 6,
+    alignItems: 'center',
+    gap: 4,
   },
   badge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 7,
-    paddingVertical: 4,
+    gap: 4,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
     borderRadius: radius.sm,
     borderWidth: 1,
   },
   badgeText: {
-    fontSize: 12,
+    fontSize: 10.5,
     fontWeight: '600',
   },
   footerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: 4,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.border,
-    paddingTop: 8,
-    gap: 6,
-  },
-  footerActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
     gap: 6,
   },
   totalText: {
     color: colors.textDim,
-    fontSize: 11,
+    fontSize: 10.5,
     flexShrink: 1,
-  },
-  tapPrompt: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  tapPromptText: {
-    color: colors.accent,
-    fontSize: 12,
-    fontWeight: '600',
   },
   errorBox: {
     flexDirection: 'row',

@@ -289,10 +289,10 @@ export default function ContainersScreen() {
       {withUpdates.length > 0 ? (
         <View style={styles.updateBanner}>
           <Icon name="download" size={16} color={colors.amber} />
-          <Text style={styles.updateBannerText}>
+          <Text style={styles.updateBannerText} numberOfLines={1}>
             {withUpdates.length === 1
-              ? t('banner_one')
-              : t('banner_other', { n: withUpdates.length })}
+              ? t('bannerShort_one')
+              : t('bannerShort_other', { n: withUpdates.length })}
           </Text>
           <Button
             label={t('updateAll')}
@@ -411,5 +411,5 @@ const makeStyles = (colors: Palette) =>
     paddingVertical: 8,
     flexWrap: 'wrap',
   },
-  list: { paddingHorizontal: 12, paddingBottom: 24 },
+  list: { paddingHorizontal: 12, paddingBottom: 16 },
 });

@@ -65,30 +65,28 @@ export function ContainerCard({
 
       {c.updateAvailable ? (
         <View style={styles.updatePanel}>
-          <View style={styles.updateHeading}>
-            <Icon name="download" size={15} color={colors.amber} />
-            <Text style={styles.updateBadge}>{t('card_updateAvailable')}</Text>
-          </View>
-          <View style={styles.updateActions}>
+          <Icon name="download" size={13} color={colors.amber} />
+          <Text style={styles.updateBadge} numberOfLines={1}>
+            {t('card_updateAvailable')}
+          </Text>
+          <Button
+            label={t('card_update')}
+            icon="download"
+            onPress={onUpdate}
+            loading={busy}
+            small
+            testID={`update-${c.id}`}
+          />
+          {onReleaseNotes ? (
             <Button
-              label={t('card_update')}
-              icon="download"
-              onPress={onUpdate}
-              loading={busy}
+              label={t('card_releaseNotes')}
+              icon="link"
+              variant="secondary"
+              onPress={onReleaseNotes}
               small
-              testID={`update-${c.id}`}
+              testID={`release-notes-${c.id}`}
             />
-            {onReleaseNotes ? (
-              <Button
-                label={t('card_releaseNotes')}
-                icon="link"
-                variant="secondary"
-                onPress={onReleaseNotes}
-                small
-                testID={`release-notes-${c.id}`}
-              />
-            ) : null}
-          </View>
+          ) : null}
         </View>
       ) : null}
 
@@ -139,10 +137,12 @@ const makeStyles = (colors: Palette) =>
     backgroundColor: colors.surface,
     borderColor: colors.border,
     borderWidth: 1,
-    borderRadius: radius.lg,
-    padding: 11,
-    marginBottom: 9,
-    gap: 5,
+    borderRadius: radius.md,
+    paddingHorizontal: 10,
+    paddingTop: 9,
+    paddingBottom: 8,
+    marginBottom: 7,
+    gap: 4,
   },
   header: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   leadingIcon: { marginTop: 1 },
@@ -152,24 +152,17 @@ const makeStyles = (colors: Palette) =>
   image: { color: colors.textDim, fontSize: 11 },
   statusText: { color: colors.textMuted, fontSize: 10 },
   updatePanel: {
-    backgroundColor: alpha(colors.amber, 0.1),
-    borderColor: alpha(colors.amber, 0.5),
-    borderWidth: 1,
-    borderRadius: radius.md,
-    paddingHorizontal: 8,
-    paddingVertical: 6,
-    marginTop: 3,
-    gap: 5,
-    flexGrow: 0,
-    flexShrink: 0,
-  },
-  updateHeading: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  updateActions: {
     flexDirection: 'row',
     alignItems: 'center',
     flexWrap: 'wrap',
-    gap: 5,
+    backgroundColor: alpha(colors.amber, 0.1),
+    borderColor: alpha(colors.amber, 0.5),
+    borderWidth: 1,
+    borderRadius: radius.sm,
+    paddingHorizontal: 7,
+    paddingVertical: 4,
+    gap: 6,
   },
-  updateBadge: { color: colors.amber, fontSize: 11, fontWeight: '600', flexShrink: 1 },
-  actions: { flexDirection: 'row', gap: 6, marginTop: 3, flexWrap: 'wrap' },
+  updateBadge: { color: colors.amber, fontSize: 10.5, fontWeight: '600', flexGrow: 1, flexShrink: 1 },
+  actions: { flexDirection: 'row', gap: 5, flexWrap: 'wrap' },
 });

@@ -1,4 +1,12 @@
-export const CHANGELOG = `1.6.2
+export const CHANGELOG = `1.6.3
+- New navigation: bottom tabs for Environments, Containers, Stacks and Settings. The environment switcher now sits in the header, and the duplicate navigation buttons are gone.
+- Fix: no more duplicate Containers screen when going from Stacks to Containers and pressing back.
+- Denser Environments screen: compact metrics strip and tighter environment cards.
+- Denser Containers screen: single-row update panel, one-line update banner.
+- Fix: the dashboard now uses the app font like the rest of the app.
+- Fix: removed the outdated 'tap to switch' hint from the updated timestamp.
+
+1.6.2
 - Added Spanish and French translations, including system-language detection and manual selection.
 - Updated the Android monochrome launcher icon for themed icon tinting.
 

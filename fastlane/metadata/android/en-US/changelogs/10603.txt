@@ -1,0 +1,6 @@
+1.6.3
+- New bottom tabs: Environments, Containers, Stacks, Settings.
+- Environment switcher moved into the header.
+- Denser Environments and Containers screens.
+- Fix: duplicate container list after Stacks -> Containers -> back.
+- Dashboard now uses the app font.

@@ -24,6 +24,7 @@ and no telemetry**; your usage is never tracked.
   - Global metrics summary showing total running containers, stopped containers, and pending updates across all environments.
   - Dedicated environment cards displaying health status (online/offline), active environment badge, container counts, stopped count, and pending updates.
   - One-tap selection to switch active host and view its containers.
+- **Navigation**: Bottom tabs for Environments, Containers, Stacks and Settings, with the current environment shown as a switcher in the header.
 - **Container list**: Live status (running / stopped / paused), image name, and status text.
 - **Compose stacks**: Browse compose stacks per environment with container states and pending updates. Deploy (optionally pulling images, building and force-recreating), restart and delete stacks, and create new Compose stacks from the app – including environment variables, with secrets masked.
 - **Start / Stop / Restart**: Immediate container lifecycle controls with safety confirmation on stop.
@@ -120,21 +121,23 @@ npx eas-cli build --profile preview --platform android
 ```
 src/
   app/                    # Expo Router screens
-    _layout.tsx           # Root navigation stack (themed, localized titles)
-    index.tsx             # Environments Dashboard (home screen)
-    containers.tsx        # Container list for selected environment
-    stacks.tsx            # Compose stacks for selected environment
-    create-stack.tsx      # Create a new Compose stack
+    _layout.tsx           # Root stack (detail screens, themed header)
     connect.tsx           # Server & token connection screen
     container/[id].tsx    # Container details and actions
     logs/[id].tsx         # Container log viewer
-    settings.tsx          # Connection settings, language and theme switcher
+    create-stack.tsx      # Create a new Compose stack
+    (tabs)/               # Bottom tabs
+      _layout.tsx         # Tab bar, icons and header options
+      index.tsx           # Environments Dashboard (home screen)
+      containers.tsx      # Container list for selected environment
+      stacks.tsx          # Compose stacks for selected environment
+      settings.tsx        # Connection settings, language and theme switcher
   api/
     client.ts             # REST client with resilient API normalization
   changelog.ts            # In-app changelog text
   components/             # UI components (EnvironmentCard, ContainerCard, Button, Icon, …)
   i18n/
-    translations.ts       # Typed English and Norwegian translations
+    translations.ts       # Typed en/nb/es/fr translations
   state/
     SettingsContext.tsx   # SecureStore credentials, language and theme state
   theme/

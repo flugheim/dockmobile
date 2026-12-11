@@ -1,0 +1,6 @@
+1.6.3
+- Nye bunnfaner: Miljøer, Containere, Stacker, Innstillinger.
+- Miljøvelgeren er flyttet inn i headeren.
+- Tettere Miljøer- og Containere-skjermer.
+- Fiks: duplikat containerliste etter Stacker -> Containere -> tilbake.
+- Dashbordet bruker nå appens font.

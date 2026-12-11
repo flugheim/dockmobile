@@ -84,7 +84,6 @@ and no telemetry**; your usage is never tracked.
   to add DockMobile to Obtainium, or add `https://github.com/flugheim/dockmobile` manually.
 - **Automated CI/CD**: Every push to `master` and every version tag runs a full test suite and builds a release APK automatically via GitHub Actions.
 - **Testing unreleased work**: open **Actions → Build Android APK → Run workflow**, pick a branch and download the `dockmobile-apk` artifact. Branch runs never create a release.
-- **Download statistics**: [metrics/](metrics/README.md) is updated daily by a workflow and shows downloads per version with a daily chart.
 
 ## Building the APK
 

@@ -28,6 +28,22 @@ const today = new Date().toISOString().slice(0, 10);
 
 const HEADER = 'date,tag,published_at,apk,aab,total';
 
+/** Gjør om et tag («v1.5.5-1») til en tallnøkkel slik at versjoner sorteres riktig. */
+function versionKey(tag) {
+  const m = String(tag).match(/^v?(\d+)\.(\d+)\.(\d+)(?:-(\d+))?/);
+  return m ? [Number(m[1]), Number(m[2]), Number(m[3]), m[4] ? Number(m[4]) : 0] : [0, 0, 0, 0];
+}
+
+/** Sammenligner to tags numerisk (stigende). */
+function compareVersions(a, b) {
+  const ka = versionKey(a);
+  const kb = versionKey(b);
+  for (let i = 0; i < ka.length; i++) {
+    if (ka[i] !== kb[i]) return ka[i] - kb[i];
+  }
+  return String(a).localeCompare(String(b));
+}
+
 async function api(path) {
   const res = await fetch(`https://api.github.com${path}`, {
     headers: {
@@ -65,7 +81,7 @@ function readHistory() {
 
 function toCsv(rows) {
   const sorted = [...rows].sort((a, b) =>
-    a.date === b.date ? a.tag.localeCompare(b.tag, undefined, { numeric: true }) : a.date.localeCompare(b.date),
+    a.date === b.date ? compareVersions(a.tag, b.tag) : a.date.localeCompare(b.date),
   );
   return [HEADER, ...sorted.map((r) => [r.date, r.tag, r.publishedAt, r.apk, r.aab, r.total].join(','))].join('\n') + '\n';
 }
@@ -132,7 +148,8 @@ function renderReadme(rows, series) {
   const total = latest.reduce((sum, r) => sum + r.apk, 0);
   const last7 = series.slice(-7).reduce((sum, d) => sum + d.added, 0);
   const last1 = series[series.length - 1]?.added ?? 0;
-  const sorted = [...latest].sort((a, b) => b.apk - a.apk || b.publishedAt.localeCompare(a.publishedAt));
+  // Nyeste release øverst, uavhengig av antall nedlastinger.
+  const sorted = [...latest].sort((a, b) => compareVersions(b.tag, a.tag));
 
   const table = sorted
     .map((r) => {
@@ -155,6 +172,8 @@ _Updated ${latestDate} by the [Track downloads](${`https://github.com/${owner}/$
 ![Downloads per day](downloads.svg)
 
 ## Per version
+
+Newest release first.
 
 | Version | Published | APK downloads | Share |
 |---|---|---:|---:|

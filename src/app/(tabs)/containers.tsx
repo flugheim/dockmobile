@@ -19,6 +19,7 @@ import { Button, EmptyState, ErrorBanner, IconButton } from '../../components/ui
 import { Icon } from '../../components/Icon';
 import { Text } from '../../components/Text';
 import { useSettings } from '../../state/SettingsContext';
+import { useContainerStats } from '../../state/useLiveStats';
 import type { TransKey } from '../../i18n/translations';
 import type { Container, DockhandEnvironment } from '../../types';
 import { alpha, radius } from '../../theme';
@@ -42,6 +43,8 @@ export default function ContainersScreen() {
   const styles = useThemedStyles(makeStyles);
   const router = useRouter();
   const navigation = useNavigation();
+
+  const containerStats = useContainerStats();
 
   const [containers, setContainers] = useState<Container[]>([]);
   const [filter, setFilter] = useState<Filter>('all');
@@ -344,6 +347,7 @@ export default function ContainersScreen() {
           return (
             <ContainerCard
             container={item}
+            stats={containerStats[item.id]}
             busy={busyId === item.id}
             onPress={() => router.push(`/container/${item.id}`)}
             onStart={() => void runAction(item.id, () => client!.startContainer(item.id))}

@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import type { ComposeStack } from '../types';
+import type { ComposeStack, StackStats } from '../types';
 
 import { useSettings } from '../state/SettingsContext';
+import { formatBytes, formatCpu } from '../utils/format';
 import { Button, IconButton } from './ui';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
@@ -24,6 +25,8 @@ interface Props {
   onDeploy: () => void;
   onRestart: () => void;
   onDelete: () => void;
+  /** Summerte ressurser for stacken (CPU/minne) fra Dockhand, hvis tilgjengelig. */
+  stats?: StackStats;
 }
 
 const statusIcons: Record<string, IconName> = {
@@ -39,7 +42,7 @@ const healthIcons: Record<string, IconName> = {
   starting: 'refresh',
 };
 
-export function StackCard({ stack, expanded, busy, onToggle, onDeploy, onRestart, onDelete }: Props) {
+export function StackCard({ stack, expanded, busy, onToggle, onDeploy, onRestart, onDelete, stats }: Props) {
   const { t, lang, client } = useSettings();
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
@@ -146,6 +149,14 @@ export function StackCard({ stack, expanded, busy, onToggle, onDeploy, onRestart
             ? t('stack_noContainers')
             : t('stack_containers', { running: stack.runningCount, total: stack.containerCount })}
         </Text>
+        {stats ? (
+          <View style={styles.statGroup}>
+            <Icon name="cpu" size={11} color={colors.textDim} />
+            <Text style={styles.statText}>{formatCpu(stats.cpuPercent)}</Text>
+            <Icon name="memory" size={11} color={colors.textDim} />
+            <Text style={styles.statText}>{formatBytes(stats.memoryUsage)}</Text>
+          </View>
+        ) : null}
         {stack.updateCount > 0 ? (
           <View style={styles.updateBadge}>
             <Icon name="download" size={11} color={colors.amber} />
@@ -263,6 +274,8 @@ const makeStyles = (colors: Palette) =>
   metaRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 5, alignItems: 'center' },
   actions: { flexDirection: 'row', gap: 5, marginTop: 1, flexWrap: 'wrap' },
   metaText: { color: colors.textDim, fontSize: 10 },
+  statGroup: { flexDirection: 'row', alignItems: 'center', gap: 3 },
+  statText: { color: colors.textDim, fontSize: 10, fontVariant: ['tabular-nums'] },
   updateBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: alpha(colors.amber, 0.1), borderColor: alpha(colors.amber, 0.5), borderWidth: 1, borderRadius: radius.sm, paddingHorizontal: 8, paddingVertical: 3 },
   updateText: { color: colors.amber, fontSize: 12, fontWeight: '600' },
   healthBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: alpha(colors.amber, 0.1), borderColor: alpha(colors.amber, 0.5), borderWidth: 1, borderRadius: radius.sm, paddingHorizontal: 8, paddingVertical: 3 },

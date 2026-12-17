@@ -20,6 +20,7 @@ import { Button, EmptyState, ErrorBanner, IconButton } from '../../components/ui
 import { Icon } from '../../components/Icon';
 import { Text } from '../../components/Text';
 import { useSettings } from '../../state/SettingsContext';
+import { useStackStats } from '../../state/useLiveStats';
 import type { ComposeStack, DockhandEnvironment } from '../../types';
 import { radius } from '../../theme';
 import type { Palette } from '../../theme/palettes';
@@ -33,6 +34,8 @@ export default function StacksScreen() {
   const modalStyles = useThemedStyles(makeModalStyles);
   const router = useRouter();
   const navigation = useNavigation();
+
+  const stackStats = useStackStats();
 
   const [stacks, setStacks] = useState<ComposeStack[]>([]);
   const [loading, setLoading] = useState(true);
@@ -261,6 +264,7 @@ export default function StacksScreen() {
         renderItem={({ item }) => (
           <StackCard
             stack={item}
+            stats={stackStats[item.name]}
             expanded={expanded.has(item.name)}
             busy={busyName === item.name}
             onToggle={() => toggleExpanded(item.name)}

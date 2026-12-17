@@ -8,7 +8,7 @@
  * normaliseres (se normalize* under).
  */
 
-import type { Container, ComposeStack, ContainerInspect, DockhandEnvironment, HostInfo, LogLine, StackContainer, SystemInfo } from '../types';
+import type { Container, ComposeStack, ContainerInspect, ContainerStats, DockerImage, DockerNetwork, DockerVolume, DockhandEnvironment, HostInfo, LogLine, PruneResult, StackContainer, StackStats, SystemInfo } from '../types';
 import { getCurrentLang, translate } from '../i18n/translations';
 
 export class ApiError extends Error {
@@ -325,6 +325,89 @@ export class DockhandClient {
       { query: { tail } },
     );
     return normalizeLogs(data);
+  }
+
+  // ------------------------------------------------------- ressursbruk (live)
+
+  /**
+   * CPU, minne, nettverk og disk-I/O for alle kjørende containere i miljøet.
+   * Serveren deler én snapshot som oppdateres maks hvert fjerde sekund.
+   */
+  async getContainerStats(): Promise<ContainerStats[]> {
+    const data = await this.request<unknown>('/api/containers/stats');
+    return normalizeContainerStats(data);
+  }
+
+  /** Summerte ressurser per stack i miljøet (samme snapshot som containertallene). */
+  async getStackStats(): Promise<StackStats[]> {
+    const data = await this.request<unknown>('/api/stack-stats');
+    return normalizeStackStats(data);
+  }
+
+  // ------------------------------------------------- images / volumer / nettverk
+
+  async getImages(): Promise<DockerImage[]> {
+    const data = await this.request<unknown>('/api/images');
+    return normalizeImages(data);
+  }
+
+  async getVolumes(): Promise<DockerVolume[]> {
+    const data = await this.request<unknown>('/api/volumes');
+    return normalizeVolumes(data);
+  }
+
+  async getNetworks(): Promise<DockerNetwork[]> {
+    const data = await this.request<unknown>('/api/networks');
+    return normalizeNetworks(data);
+  }
+
+  async deleteImage(id: string): Promise<void> {
+    await this.request<unknown>(`/api/images/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      timeoutMs: 120000,
+    });
+  }
+
+  async deleteVolume(name: string): Promise<void> {
+    await this.request<unknown>(`/api/volumes/${encodeURIComponent(name)}`, {
+      method: 'DELETE',
+      timeoutMs: 120000,
+    });
+  }
+
+  async deleteNetwork(id: string): Promise<void> {
+    await this.request<unknown>(`/api/networks/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      timeoutMs: 120000,
+    });
+  }
+
+  /** Sletter ubrukte images (alle uten container, eller bare tagløse med danglingOnly). */
+  async pruneImages(danglingOnly = false): Promise<PruneResult> {
+    const res = await this.request<unknown>('/api/prune/images', {
+      method: 'POST',
+      query: { dangling: danglingOnly ? 'true' : 'false' },
+      timeoutMs: 600000,
+    });
+    return normalizePrune(res, 'ImagesDeleted');
+  }
+
+  /** Sletter alle ubrukte volumer i miljøet. */
+  async pruneVolumes(): Promise<PruneResult> {
+    const res = await this.request<unknown>('/api/prune/volumes', {
+      method: 'POST',
+      timeoutMs: 600000,
+    });
+    return normalizePrune(res, 'VolumesDeleted');
+  }
+
+  /** Sletter alle ubrukte nettverk i miljøet. */
+  async pruneNetworks(): Promise<PruneResult> {
+    const res = await this.request<unknown>('/api/prune/networks', {
+      method: 'POST',
+      timeoutMs: 600000,
+    });
+    return normalizePrune(res, 'NetworksDeleted');
   }
 }
 
@@ -707,4 +790,177 @@ export function normalizeLogs(data: unknown): LogLine[] {
   }
   const lines = stripAnsi(text).split(/\r?\n/).filter((l) => l.length > 0);
   return lines.map((l, i) => ({ id: String(i), text: l }));
+}
+
+// ---------------------------------------------- ressursbruk (containere/stacks)
+
+function firstNumber(o: Record<string, unknown>, ...keys: string[]): number {
+  for (const k of keys) {
+    const v = o[k];
+    if (typeof v === 'number' && Number.isFinite(v)) return v;
+    if (typeof v === 'string' && v.trim() !== '' && Number.isFinite(Number(v))) return Number(v);
+  }
+  return 0;
+}
+
+/**
+ * Normaliserer GET /api/containers/stats. Serveren returnerer en liste med
+ * { id, name, stack, cpuPercent, memoryUsage, memoryLimit, memoryPercent,
+ *   networkRx, networkTx, blockRead, blockWrite }.
+ */
+export function normalizeContainerStats(data: unknown): ContainerStats[] {
+  const rows = toArray<any>(data, ['stats', 'containers', 'data', 'items']);
+  const out: ContainerStats[] = [];
+  for (const raw of rows) {
+    if (!raw || typeof raw !== 'object') continue;
+    const o = raw as Record<string, unknown>;
+    const id = str(o['id'] ?? o['Id'] ?? o['containerId']);
+    const name = firstString(o, 'name', 'Name');
+    if (!id && !name) continue;
+    const memoryUsage = firstNumber(o, 'memoryUsage', 'memory_usage');
+    const memoryLimit = firstNumber(o, 'memoryLimit', 'memory_limit');
+    const memoryPercent =
+      typeof o['memoryPercent'] === 'number' || typeof o['memory_percent'] === 'number'
+        ? firstNumber(o, 'memoryPercent', 'memory_percent')
+        : memoryLimit > 0
+          ? (memoryUsage / memoryLimit) * 100
+          : 0;
+    out.push({
+      id: id || name,
+      name: name || id,
+      stack: typeof o['stack'] === 'string' && (o['stack'] as string).trim() ? (o['stack'] as string).trim() : null,
+      cpuPercent: firstNumber(o, 'cpuPercent', 'cpu_percent'),
+      memoryUsage,
+      memoryLimit,
+      memoryPercent,
+      networkRx: firstNumber(o, 'networkRx', 'network_rx'),
+      networkTx: firstNumber(o, 'networkTx', 'network_tx'),
+      blockRead: firstNumber(o, 'blockRead', 'block_read'),
+      blockWrite: firstNumber(o, 'blockWrite', 'block_write'),
+    });
+  }
+  return out;
+}
+
+/**
+ * Normaliserer GET /api/stack-stats: [{ name, cpuPercent, memoryUsage,
+ * memoryLimit, networkRx, networkTx, blockRead, blockWrite, runningCount }].
+ */
+export function normalizeStackStats(data: unknown): StackStats[] {
+  const rows = toArray<any>(data, ['stats', 'stacks', 'data', 'items']);
+  const out: StackStats[] = [];
+  for (const raw of rows) {
+    if (!raw || typeof raw !== 'object') continue;
+    const o = raw as Record<string, unknown>;
+    const name = firstString(o, 'name', 'Name');
+    if (!name) continue;
+    out.push({
+      name,
+      cpuPercent: firstNumber(o, 'cpuPercent', 'cpu_percent'),
+      memoryUsage: firstNumber(o, 'memoryUsage', 'memory_usage'),
+      memoryLimit: firstNumber(o, 'memoryLimit', 'memory_limit'),
+      networkRx: firstNumber(o, 'networkRx', 'network_rx'),
+      networkTx: firstNumber(o, 'networkTx', 'network_tx'),
+      blockRead: firstNumber(o, 'blockRead', 'block_read'),
+      blockWrite: firstNumber(o, 'blockWrite', 'block_write'),
+      runningCount: firstNumber(o, 'runningCount', 'running_count'),
+    });
+  }
+  return out;
+}
+
+// ---------------------------------------------- images / volumer / nettverk
+
+/** Normaliserer GET /api/images: [{ Id, RepoTags, Size, Created }]. */
+export function normalizeImages(data: unknown): DockerImage[] {
+  const rows = toArray<any>(data, ['images', 'data', 'items']);
+  const out: DockerImage[] = [];
+  for (const raw of rows) {
+    if (!raw || typeof raw !== 'object') continue;
+    const o = raw as Record<string, unknown>;
+    const id = str(o['Id'] ?? o['id']);
+    if (!id) continue;
+    const tagsRaw = o['RepoTags'] ?? o['repoTags'] ?? o['repo_tags'] ?? o['tags'];
+    const repoTags = Array.isArray(tagsRaw)
+      ? tagsRaw.filter((t): t is string => typeof t === 'string' && t.trim().length > 0)
+      : [];
+    const createdRaw = o['Created'] ?? o['created'];
+    const created =
+      typeof createdRaw === 'number' && Number.isFinite(createdRaw)
+        ? createdRaw
+        : typeof createdRaw === 'string'
+          ? Math.floor(Date.parse(createdRaw) / 1000) || 0
+          : 0;
+    out.push({ id, repoTags, size: firstNumber(o, 'Size', 'size'), created });
+  }
+  return out;
+}
+
+/** Normaliserer GET /api/volumes: [{ Name, Driver, Mountpoint, Scope, CreatedAt }]. */
+export function normalizeVolumes(data: unknown): DockerVolume[] {
+  const rows = toArray<any>(data, ['volumes', 'data', 'items']);
+  const out: DockerVolume[] = [];
+  for (const raw of rows) {
+    if (!raw || typeof raw !== 'object') continue;
+    const o = raw as Record<string, unknown>;
+    const name = firstString(o, 'Name', 'name');
+    if (!name) continue;
+    out.push({
+      name,
+      driver: firstString(o, 'Driver', 'driver') || 'local',
+      mountpoint: firstString(o, 'Mountpoint', 'mountpoint', 'MountPoint'),
+      scope: firstString(o, 'Scope', 'scope'),
+      createdAt: firstString(o, 'CreatedAt', 'createdAt', 'Created', 'created'),
+    });
+  }
+  return out;
+}
+
+/** Normaliserer GET /api/networks: [{ Id, Name, Driver, Scope, Internal, Attachable }]. */
+export function normalizeNetworks(data: unknown): DockerNetwork[] {
+  const rows = toArray<any>(data, ['networks', 'data', 'items']);
+  const out: DockerNetwork[] = [];
+  for (const raw of rows) {
+    if (!raw || typeof raw !== 'object') continue;
+    const o = raw as Record<string, unknown>;
+    const id = str(o['Id'] ?? o['id'] ?? o['ID']);
+    const name = firstString(o, 'Name', 'name') || id;
+    if (!name) continue;
+    out.push({
+      id: id || name,
+      name,
+      driver: firstString(o, 'Driver', 'driver') || 'bridge',
+      scope: firstString(o, 'Scope', 'scope'),
+      internal: o['Internal'] === true || o['internal'] === true,
+      attachable: o['Attachable'] === true || o['attachable'] === true,
+    });
+  }
+  return out;
+}
+
+/**
+ * Normaliserer svaret fra prune-endepunktene: { success, result: { <Key>: [...],
+ * SpaceReclaimed } } (eller SSE-tekst hvis serveren ignorerte Accept: application/json).
+ */
+export function normalizePrune(data: unknown, key: string): PruneResult {
+  let body = data;
+  if (typeof body === 'string') body = safeJson(body);
+  const o = (body && typeof body === 'object' ? body : {}) as Record<string, unknown>;
+  if (o['success'] === false) {
+    const msg =
+      typeof o['error'] === 'string' && o['error'].trim()
+        ? (o['error'] as string)
+        : translate(getCurrentLang(), 'err_request_failed', { status: 0 });
+    throw new ApiError(0, msg);
+  }
+  const result = (o['result'] && typeof o['result'] === 'object' ? o['result'] : o) as Record<string, unknown>;
+  const lower = key.charAt(0).toLowerCase() + key.slice(1);
+  const deleted = result[key] ?? result[lower];
+  const removed = Array.isArray(deleted)
+    ? deleted.filter(Boolean).length
+    : typeof deleted === 'number' && Number.isFinite(deleted)
+      ? deleted
+      : 0;
+  const reclaimed = firstNumber(result, 'SpaceReclaimed', 'spaceReclaimed');
+  return { removed, reclaimed };
 }

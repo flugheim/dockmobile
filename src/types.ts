@@ -131,3 +131,67 @@ export interface SystemInfo {
     stacks?: number;
   } | null;
 }
+
+/** Sanntidsmåling for én kjørende container (GET /api/containers/stats). */
+export interface ContainerStats {
+  id: string;
+  name: string;
+  /** Compose-prosjektet containeren hører til, eller null når den står alene. */
+  stack?: string | null;
+  cpuPercent: number;
+  memoryUsage: number;
+  memoryLimit: number;
+  memoryPercent: number;
+  networkRx: number;
+  networkTx: number;
+  blockRead: number;
+  blockWrite: number;
+}
+
+/** Summerte ressurser for én stack (GET /api/stack-stats). */
+export interface StackStats {
+  name: string;
+  cpuPercent: number;
+  memoryUsage: number;
+  memoryLimit: number;
+  networkRx: number;
+  networkTx: number;
+  blockRead: number;
+  blockWrite: number;
+  runningCount: number;
+}
+
+/** Docker-image (GET /api/images). `created` er Unix-tid i sekunder. */
+export interface DockerImage {
+  id: string;
+  repoTags: string[];
+  size: number;
+  created: number;
+}
+
+/** Docker-volum (GET /api/volumes). */
+export interface DockerVolume {
+  name: string;
+  driver: string;
+  mountpoint: string;
+  scope: string;
+  createdAt: string;
+}
+
+/** Docker-nettverk (GET /api/networks). */
+export interface DockerNetwork {
+  id: string;
+  name: string;
+  driver: string;
+  scope: string;
+  internal: boolean;
+  attachable: boolean;
+}
+
+/** Sammendrag etter en Docker-prune (POST /api/prune/...). */
+export interface PruneResult {
+  /** Antall slettede ressurser. */
+  removed: number;
+  /** Frigjorte bytes (0 når serveren ikke oppgir det). */
+  reclaimed: number;
+}

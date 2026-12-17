@@ -4,9 +4,15 @@
  */
 import {
   normalizeContainers,
+  normalizeContainerStats,
+  normalizeImages,
   normalizeLogs,
+  normalizeNetworks,
   normalizePendingUpdates,
+  normalizePrune,
   normalizeStacks,
+  normalizeStackStats,
+  normalizeVolumes,
   extractUpdateIds,
   stripAnsi,
   toArray,
@@ -122,6 +128,56 @@ const wrappedStacks = normalizeStacks({ stacks: [{ name: 's', containers: [], co
 check('stacks: innpakket form', wrappedStacks.length === 1);
 const emptyStacks = normalizeStacks([{ name: '', containers: [] }]);
 check('stacks: tomme navn filtreres', emptyStacks.length === 0);
+
+
+// 10) Live ressursbruk: GET /api/containers/stats og /api/stack-stats
+const cStats = normalizeContainerStats([
+  { id: 'c1', name: 'tautulli', stack: 'media', cpuPercent: 1.42, memoryUsage: 100, memoryLimit: 1000, memoryPercent: 10, networkRx: 5, networkTx: 6, blockRead: 7, blockWrite: 8 },
+  { id: 'c2', name: 'standalone', stack: null, cpuPercent: 0, memoryUsage: 50, memoryLimit: 100 },
+  { name: '' },
+]);
+check('container-stats: to gyldige rader', cStats.length === 2);
+check('container-stats: felter leses', cStats[0].cpuPercent === 1.42 && cStats[0].memoryUsage === 100 && cStats[0].stack === 'media');
+check('container-stats: memoryPercent regnes ut når den mangler', cStats[1].memoryPercent === 50);
+check('container-stats: stack null når standalone', cStats[1].stack === null);
+const sStats = normalizeStackStats({ stats: [{ name: 'media', cpuPercent: 2.5, memoryUsage: 300, memoryLimit: 2000, runningCount: 3 }] });
+check('stack-stats: innpakket form', sStats.length === 1 && sStats[0].name === 'media' && sStats[0].runningCount === 3);
+check('stack-stats: tomt objekt gir tom liste', normalizeStackStats({}).length === 0);
+
+// 11) Images / volumer / nettverk
+const imgs = normalizeImages([
+  { Id: 'sha256:aaa', RepoTags: ['nginx:latest', 'nginx:1.27'], Size: 142000000, Created: 1719830400 },
+  { Id: 'sha256:bbb', RepoTags: null, Size: 1000, Created: 1719830400 },
+  { RepoTags: ['uten-id'] },
+]);
+check('images: to gyldige', imgs.length === 2);
+check('images: alle tagger beholdes', imgs[0].repoTags.length === 2);
+check('images: null-tagger blir tom liste', imgs[1].repoTags.length === 0);
+const vols = normalizeVolumes({ volumes: [{ Name: 'media_data', Driver: 'local', Mountpoint: '/mnt', Scope: 'local', CreatedAt: '2026-06-01T10:00:00Z' }, { Name: '' }] });
+check('volumes: felter og filtrering', vols.length === 1 && vols[0].name === 'media_data' && vols[0].createdAt === '2026-06-01T10:00:00Z');
+const nets = normalizeNetworks([
+  { Id: 'n1', Name: 'bridge', Driver: 'bridge', Scope: 'local', Internal: false, Attachable: true },
+  { Name: 'isolated', Internal: true },
+]);
+check('networks: to nettverk', nets.length === 2);
+check('networks: interne flagg', nets[1].internal === true && nets[0].internal === false);
+check('networks: mangler id bruker navn', nets[1].id === 'isolated');
+
+// 12) Prune-svar
+const pruned = normalizePrune(
+  { success: true, result: { ImagesDeleted: [{ Id: 'a' }, null, { Id: 'b' }], SpaceReclaimed: 1024 } },
+  'ImagesDeleted',
+);
+check('prune: teller slettede og frigjort plass', pruned.removed === 2 && pruned.reclaimed === 1024);
+const prunedNet = normalizePrune({ success: true, result: { NetworksDeleted: ['bridge-old'] } }, 'NetworksDeleted');
+check('prune: nettverk uten plass', prunedNet.removed === 1 && prunedNet.reclaimed === 0);
+let pruneFailed = false;
+try {
+  normalizePrune({ success: false, error: 'Failed to prune images' }, 'ImagesDeleted');
+} catch (e) {
+  pruneFailed = e instanceof Error && e.message === 'Failed to prune images';
+}
+check('prune: success:false kaster feil', pruneFailed);
 
 console.log(failures === 0 ? '\\nALLE TESTER BESTÅTT' : `\\n${failures} FEIL`);
 process.exit(failures === 0 ? 0 : 1);

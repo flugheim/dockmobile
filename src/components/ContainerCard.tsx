@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, View } from 'react-native';
-import type { Container } from '../types';
+import type { Container, ContainerStats } from '../types';
 import { Button } from './ui';
 import { Icon } from './Icon';
 import { Text } from './Text';
@@ -8,6 +8,7 @@ import type { Palette } from '../theme/palettes';
 import { useTheme, useThemedStyles } from '../theme/styles';
 import { containerStateLabel } from '../i18n/translations';
 import { useSettings } from '../state/SettingsContext';
+import { formatBytes, formatCpu } from '../utils/format';
 
 interface Props {
   container: Container;
@@ -19,6 +20,8 @@ interface Props {
   onUpdate: () => void;
   onReleaseNotes?: () => void;
   onDelete: () => void;
+  /** Live CPU/minne fra Dockhand; bare satt for kjørende containere. */
+  stats?: ContainerStats;
 }
 
 export function ContainerCard({
@@ -31,6 +34,7 @@ export function ContainerCard({
   onUpdate,
   onReleaseNotes,
   onDelete,
+  stats,
 }: Props) {
   const { t, lang } = useSettings();
   const { colors } = useTheme();
@@ -54,9 +58,19 @@ export function ContainerCard({
         </View>
       </View>
 
-      <Text style={styles.image} numberOfLines={1}>
-        {c.image}
-      </Text>
+      <View style={styles.imageRow}>
+        <Text style={styles.image} numberOfLines={1}>
+          {c.image}
+        </Text>
+        {stats ? (
+          <View style={styles.stats}>
+            <Icon name="cpu" size={11} color={colors.textDim} />
+            <Text style={styles.statText}>{formatCpu(stats.cpuPercent)}</Text>
+            <Icon name="memory" size={11} color={colors.textDim} />
+            <Text style={styles.statText}>{formatBytes(stats.memoryUsage)}</Text>
+          </View>
+        ) : null}
+      </View>
       {c.statusText && !/^(up|exited)/i.test(c.statusText) ? (
         <Text style={styles.statusText} numberOfLines={1}>
           {c.statusText}
@@ -149,7 +163,10 @@ const makeStyles = (colors: Palette) =>
   name: { color: colors.text, fontSize: 14, fontWeight: '700', flex: 1 },
   pill: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 6, paddingVertical: 1 },
   pillText: { fontSize: 10, fontWeight: '700' },
-  image: { color: colors.textDim, fontSize: 11 },
+  imageRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  image: { flex: 1, color: colors.textDim, fontSize: 11 },
+  stats: { flexDirection: 'row', alignItems: 'center', gap: 3 },
+  statText: { color: colors.textDim, fontSize: 10, fontVariant: ['tabular-nums'] },
   statusText: { color: colors.textMuted, fontSize: 10 },
   updatePanel: {
     flexDirection: 'row',

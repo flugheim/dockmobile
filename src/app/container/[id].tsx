@@ -5,6 +5,8 @@ import { Button, ErrorBanner } from '../../components/ui';
 import { Icon, type IconName } from '../../components/Icon';
 import { Text } from '../../components/Text';
 import { useSettings } from '../../state/SettingsContext';
+import { useContainerStats } from '../../state/useLiveStats';
+import { formatBytes, formatCpu } from '../../utils/format';
 
 import type { Container, ContainerInspect } from '../../types';
 import { alpha, radius, stateColor } from '../../theme';
@@ -22,6 +24,8 @@ export default function ContainerDetailScreen() {
   const [inspect, setInspect] = useState<ContainerInspect | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const allStats = useContainerStats();
+  const stats = container ? allStats[container.id] : undefined;
 
   const load = useCallback(async () => {
     if (!client) return;
@@ -188,6 +192,37 @@ export default function ContainerDetailScreen() {
         ) : null}
       </View>
 
+      {running ? (
+        <View style={styles.infoCard}>
+          <View style={styles.sectionHeader}>
+            <Icon name="chart" size={14} color={colors.accent} />
+            <Text style={styles.sectionLabel}>{t('detail_usage')}</Text>
+          </View>
+          {stats ? (
+            <>
+              <Row icon="cpu" label={t('detail_usageCpu')} value={formatCpu(stats.cpuPercent)} />
+              <Row
+                icon="memory"
+                label={t('detail_usageMemory')}
+                value={`${formatBytes(stats.memoryUsage)} / ${formatBytes(stats.memoryLimit)} · ${stats.memoryPercent.toFixed(0)}%`}
+              />
+              <Row
+                icon="network"
+                label={t('detail_usageNetwork')}
+                value={`↓ ${formatBytes(stats.networkRx)}   ↑ ${formatBytes(stats.networkTx)}`}
+              />
+              <Row
+                icon="database"
+                label={t('detail_usageDisk')}
+                value={`R ${formatBytes(stats.blockRead)}   W ${formatBytes(stats.blockWrite)}`}
+              />
+            </>
+          ) : (
+            <Text style={styles.mutedSmall}>{t('detail_waitingStats')}</Text>
+          )}
+        </View>
+      ) : null}
+
       {inspect ? (
         <View style={styles.infoCard}>
           <View style={styles.sectionHeader}>
@@ -313,18 +348,6 @@ function formatDate(iso: string): string {
   } catch {
     return iso;
   }
-}
-
-function formatBytes(bytes: number): string {
-  if (bytes <= 0) return '—';
-  const units = ['B', 'KB', 'MB', 'GB'];
-  let v = bytes;
-  let i = 0;
-  while (v >= 1024 && i < units.length - 1) {
-    v /= 1024;
-    i++;
-  }
-  return `${v.toFixed(v >= 10 ? 0 : 1)} ${units[i]}`;
 }
 
 function formatPorts(insp: ContainerInspect): string[] {

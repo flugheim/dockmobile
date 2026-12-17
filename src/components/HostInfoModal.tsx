@@ -11,6 +11,7 @@ import { Button } from './ui';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
 import { useSettings } from '../state/SettingsContext';
+import { formatBytes } from '../utils/format';
 import { DockhandClient } from '../api/client';
 import type { DockhandEnvironment, HostInfo, SystemInfo } from '../types';
 import { radius } from '../theme';
@@ -21,18 +22,6 @@ interface Props {
   visible: boolean;
   environment: DockhandEnvironment | null;
   onClose: () => void;
-}
-
-function formatBytes(bytes: number): string {
-  if (!bytes || bytes <= 0) return '—';
-  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
-  let v = bytes;
-  let i = 0;
-  while (v >= 1024 && i < units.length - 1) {
-    v /= 1024;
-    i++;
-  }
-  return `${v.toFixed(v >= 10 ? 0 : 1)} ${units[i]}`;
 }
 
 function formatUptime(seconds: number): string {

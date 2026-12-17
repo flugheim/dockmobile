@@ -52,6 +52,10 @@ export default function TabsLayout() {
         options={{ title: t('nav_stacks'), tabBarIcon: tabIcon('layers') }}
       />
       <Tabs.Screen
+        name="resources"
+        options={{ title: t('nav_resources'), tabBarIcon: tabIcon('database') }}
+      />
+      <Tabs.Screen
         name="settings"
         options={{ title: t('nav_settings'), tabBarIcon: tabIcon('cog') }}
       />

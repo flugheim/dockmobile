@@ -1,4 +1,11 @@
-export const CHANGELOG = `1.6.3
+export const CHANGELOG = `1.6.4
+- New Resources tab: images, volumes and networks per environment, with sizes, single-item delete (name confirmation) and pruning of unused items.
+- Live resource usage: CPU and memory on container and stack cards; a Usage card on container details (CPU, memory, network and disk I/O), updated every 5 seconds.
+- Activity log: per-environment Docker events (start, stop, exit, restart, update, OOM, health …) with search and paging. Open it from the Environments header or a container page.
+- Search on the Containers, Stacks and Resources screens.
+- README updated.
+
+1.6.3
 - New navigation: bottom tabs for Environments, Containers, Stacks and Settings. The environment switcher now sits in the header, and the duplicate navigation buttons are gone.
 - Fix: no more duplicate Containers screen when going from Stacks to Containers and pressing back.
 - Denser Environments screen: compact metrics strip and tighter environment cards.

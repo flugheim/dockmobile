@@ -1,0 +1,5 @@
+1.6.4
+- New Resources tab: images, volumes, networks with prune and delete.
+- Live CPU/memory on container and stack cards, usage card on details.
+- New Activity log with search and paging.
+- Search on Containers, Stacks and Resources.

@@ -1,0 +1,5 @@
+1.6.4
+- Ny Ressurser-fane: images, volumer, nettverk med opprydding og sletting.
+- Live CPU/minne på container- og stackkort, brukskort på detaljer.
+- Ny aktivitetslogg med søk og flere sider.
+- Søk i Containere, Stacker og Ressurser.

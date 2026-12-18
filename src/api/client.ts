@@ -8,7 +8,7 @@
  * normaliseres (se normalize* under).
  */
 
-import type { Container, ComposeStack, ContainerInspect, ContainerStats, DockerImage, DockerNetwork, DockerVolume, DockhandEnvironment, HostInfo, LogLine, PruneResult, StackContainer, StackStats, SystemInfo } from '../types';
+import type { ActivityEvent, Container, ComposeStack, ContainerInspect, ContainerStats, DockerImage, DockerNetwork, DockerVolume, DockhandEnvironment, HostInfo, LogLine, PruneResult, StackContainer, StackStats, SystemInfo } from '../types';
 import { getCurrentLang, translate } from '../i18n/translations';
 
 export class ApiError extends Error {
@@ -408,6 +408,26 @@ export class DockhandClient {
       timeoutMs: 600000,
     });
     return normalizePrune(res, 'NetworksDeleted');
+  }
+
+  // ------------------------------------------------------------- aktivitet
+
+  /**
+   * Aktivitetslogg (Docker-hendelser) for et miljø. Merk at endepunktet bruker
+   * query-parameteren `environmentId` (ikke `env`).
+   */
+  async getActivity(
+    opts: { envId?: string | null; containerName?: string; limit?: number; offset?: number } = {},
+  ): Promise<ActivityResult> {
+    const data = await this.request<unknown>('/api/activity', {
+      query: {
+        environmentId: opts.envId || undefined,
+        containerName: opts.containerName || undefined,
+        limit: opts.limit ?? 50,
+        offset: opts.offset ?? 0,
+      },
+    });
+    return normalizeActivity(data);
   }
 }
 
@@ -963,4 +983,51 @@ export function normalizePrune(data: unknown, key: string): PruneResult {
       : 0;
   const reclaimed = firstNumber(result, 'SpaceReclaimed', 'spaceReclaimed');
   return { removed, reclaimed };
+}
+
+// ----------------------------------------------------------------- aktivitet
+
+export interface ActivityResult {
+  events: ActivityEvent[];
+  total: number;
+}
+
+/**
+ * Normaliserer GET /api/activity:
+ * { events: [{ id, environmentId, environmentName, containerId, containerName,
+ *              image, action, timestamp, actorAttributes }], total, limit, offset }
+ */
+export function normalizeActivity(data: unknown): ActivityResult {
+  const o = (data && typeof data === 'object' && !Array.isArray(data) ? data : {}) as Record<string, unknown>;
+  const rows = toArray<any>(o['events'] ?? data, ['events', 'data', 'items']);
+  const events: ActivityEvent[] = [];
+  for (const raw of rows) {
+    if (!raw || typeof raw !== 'object') continue;
+    const e = raw as Record<string, unknown>;
+    const idNum = typeof e['id'] === 'number' ? e['id'] : Number(e['id']);
+    if (!Number.isFinite(idNum)) continue;
+    const containerId = str(e['containerId'] ?? e['container_id']);
+    const attrs = e['actorAttributes'] ?? e['actor_attributes'];
+    events.push({
+      id: idNum,
+      environmentId:
+        typeof e['environmentId'] === 'number'
+          ? (e['environmentId'] as number)
+          : e['environmentId'] != null && Number.isFinite(Number(e['environmentId']))
+            ? Number(e['environmentId'])
+            : null,
+      environmentName: firstString(e, 'environmentName', 'environment_name'),
+      containerId,
+      containerName: firstString(e, 'containerName', 'container_name') || containerId,
+      image: str(e['image']),
+      action: (str(e['action']) || 'event').toLowerCase(),
+      timestamp: str(e['timestamp'] ?? e['createdAt'] ?? e['created_at']),
+      actorAttributes:
+        attrs && typeof attrs === 'object' && !Array.isArray(attrs)
+          ? (attrs as Record<string, string>)
+          : null,
+    });
+  }
+  const total = typeof o['total'] === 'number' && Number.isFinite(o['total']) ? (o['total'] as number) : events.length;
+  return { events, total };
 }

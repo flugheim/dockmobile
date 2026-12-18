@@ -1,15 +1,15 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   FlatList,
   RefreshControl,
   StyleSheet,
   View,
 } from 'react-native';
-import { Redirect, useRouter, useFocusEffect } from 'expo-router';
+import { Redirect, useNavigation, useRouter, useFocusEffect } from 'expo-router';
 import { DockhandClient } from '../../api/client';
 import { EnvironmentCard } from '../../components/EnvironmentCard';
 import { Text } from '../../components/Text';
-import { EmptyState, ErrorBanner } from '../../components/ui';
+import { EmptyState, ErrorBanner, IconButton } from '../../components/ui';
 import { useSettings } from '../../state/SettingsContext';
 import type { DockhandEnvironment, EnvironmentOverview } from '../../types';
 import { radius } from '../../theme';
@@ -28,6 +28,7 @@ export default function EnvironmentsDashboardScreen() {
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const router = useRouter();
+  const navigation = useNavigation();
 
   const [overviews, setOverviews] = useState<Record<string, EnvironmentOverview>>({});
   const [refreshing, setRefreshing] = useState(false);
@@ -184,6 +185,21 @@ export default function EnvironmentsDashboardScreen() {
     await selectEnvironment(env);
     router.navigate('/containers');
   };
+
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      headerRight: () => (
+        <IconButton
+          icon="clock"
+          size={16}
+          accessibilityLabel={t('nav_activity')}
+          onPress={() => router.push('/activity')}
+          variant="ghost"
+          testID="open-activity"
+        />
+      ),
+    });
+  }, [navigation, router, t]);
 
   if (status === 'disconnected') {
     return <Redirect href="/connect" />;

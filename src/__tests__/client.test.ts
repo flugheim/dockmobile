@@ -3,6 +3,7 @@
  * Kjør: npx tsc -p tsconfig.test.json && node dist-test/client.test.js
  */
 import {
+  normalizeActivity,
   normalizeContainers,
   normalizeContainerStats,
   normalizeImages,
@@ -178,6 +179,28 @@ try {
   pruneFailed = e instanceof Error && e.message === 'Failed to prune images';
 }
 check('prune: success:false kaster feil', pruneFailed);
+
+
+// 13) Aktivitetslogg: GET /api/activity
+const act = normalizeActivity({
+  events: [
+    { id: 5, environmentId: 2, environmentName: 'Servarr', containerId: 'abc', containerName: 'tautulli', image: 'lscr.io/linuxserver/tautulli:latest', action: 'UPDATE', timestamp: '2026-12-17T05:00:00Z', actorAttributes: { name: 'auto' } },
+    { id: '6', container_id: 'def', action: 'oom', timestamp: '2026-12-17T06:00:00Z' },
+    { action: 'start' },
+  ],
+  total: 12,
+  limit: 50,
+  offset: 0,
+});
+check('activity: to gyldige hendelser', act.events.length === 2);
+check('activity: total leses', act.total === 12);
+check('activity: handling i små bokstaver', act.events[0].action === 'update');
+check('activity: containernavn faller tilbake til id', act.events[1].containerName === 'def');
+check('activity: aktørattributter', act.events[0].actorAttributes?.name === 'auto' && act.events[1].actorAttributes === null);
+const actEmpty = normalizeActivity({ events: [] });
+check('activity: tom liste', actEmpty.events.length === 0 && actEmpty.total === 0);
+const actRaw = normalizeActivity([{ id: 1, action: 'start' }]);
+check('activity: rå array godtas', actRaw.events.length === 1 && actRaw.total === 1);
 
 console.log(failures === 0 ? '\\nALLE TESTER BESTÅTT' : `\\n${failures} FEIL`);
 process.exit(failures === 0 ? 0 : 1);

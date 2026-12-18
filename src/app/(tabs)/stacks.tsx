@@ -15,6 +15,7 @@ import { StackCard } from '../../components/StackCard';
 import { ConfirmDeleteModal } from '../../components/ConfirmDeleteModal';
 import { EnvironmentPicker } from '../../components/EnvironmentPicker';
 import { EnvironmentSwitcher } from '../../components/EnvironmentSwitcher';
+import { SearchInput } from '../../components/SearchInput';
 import { HostInfoModal } from '../../components/HostInfoModal';
 import { Button, EmptyState, ErrorBanner, IconButton } from '../../components/ui';
 import { Icon } from '../../components/Icon';
@@ -41,6 +42,7 @@ export default function StacksScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [query, setQuery] = useState('');
   const [environmentsLoading, setEnvironmentsLoading] = useState(false);
 
   /** Åpner miljøvelgeren og henter fersk miljøliste mens den vises. */
@@ -161,14 +163,16 @@ export default function StacksScreen() {
   async function onSelectEnvironment(env: DockhandEnvironment) {
     setPickerOpen(false);
     setStacks([]);
+    setQuery('');
     setLoading(true);
     await selectEnvironment(env);
   }
 
-  const sorted = useMemo(
-    () => [...stacks].sort((a, b) => a.name.localeCompare(b.name)),
-    [stacks],
-  );
+  const sorted = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const list = q ? stacks.filter((s) => s.name.toLowerCase().includes(q)) : stacks;
+    return [...list].sort((a, b) => a.name.localeCompare(b.name));
+  }, [stacks, query]);
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -230,6 +234,13 @@ export default function StacksScreen() {
 
       {error ? <ErrorBanner message={error} onRetry={() => void load('refresh')} /> : null}
 
+      <SearchInput
+        value={query}
+        onChangeText={setQuery}
+        placeholder={t('search_stacks')}
+        testID="search-stacks"
+      />
+
       <FlatList
         style={styles.listView}
         data={sorted}
@@ -255,11 +266,15 @@ export default function StacksScreen() {
           />
         }
         ListEmptyComponent={
-          <EmptyState
-            title={t('stack_empty')}
-            hint={t('stack_emptyHint')}
-            icon="cube"
-          />
+          query.trim() ? (
+            <EmptyState title={t('search_noResults')} icon="search" />
+          ) : (
+            <EmptyState
+              title={t('stack_empty')}
+              hint={t('stack_emptyHint')}
+              icon="cube"
+            />
+          )
         }
         renderItem={({ item }) => (
           <StackCard

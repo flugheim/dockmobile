@@ -24,8 +24,12 @@ and no telemetry**; your usage is never tracked.
   - Global metrics summary showing total running containers, stopped containers, and pending updates across all environments.
   - Dedicated environment cards displaying health status (online/offline), active environment badge, container counts, stopped count, and pending updates.
   - One-tap selection to switch active host and view its containers.
-- **Navigation**: Bottom tabs for Environments, Containers, Stacks and Settings, with the current environment shown as a switcher in the header.
+- **Navigation**: Bottom tabs for Environments, Containers, Stacks, Resources and Settings, with the current environment shown as a switcher in the header.
 - **Container list**: Live status (running / stopped / paused), image name, and status text.
+- **Live resource usage**: CPU and memory on container cards, stack totals on stack cards and a usage card on container details (CPU, memory usage/limit, network and disk I/O), polled every 5 s while the screen is focused.
+- **Resources**: Images, volumes and networks per environment with sizes and counts; delete single items (name-confirm) and prune unused images, volumes or networks.
+- **Search**: Filter containers (name or image), stacks and resources as you type.
+- **Activity log**: Per-environment log of Docker events (start, stop, exit, restart, update, OOM, health …) with colour-coded actions, search by container and paging. Open it from the dashboard header or a container's page.
 - **Compose stacks**: Browse compose stacks per environment with container states and pending updates. Deploy (optionally pulling images, building and force-recreating), restart and delete stacks, and create new Compose stacks from the app – including environment variables, with secrets masked.
 - **Start / Stop / Restart**: Immediate container lifecycle controls with safety confirmation on stop.
 - **Delete with confirmation**: Containers and stacks are deleted only after typing their name to confirm.
@@ -125,12 +129,14 @@ src/
     connect.tsx           # Server & token connection screen
     container/[id].tsx    # Container details and actions
     logs/[id].tsx         # Container log viewer
+    activity.tsx          # Activity log (Docker events) for the current environment
     create-stack.tsx      # Create a new Compose stack
     (tabs)/               # Bottom tabs
       _layout.tsx         # Tab bar, icons and header options
       index.tsx           # Environments Dashboard (home screen)
       containers.tsx      # Container list for selected environment
       stacks.tsx          # Compose stacks for selected environment
+      resources.tsx       # Images, volumes and networks with prune/delete
       settings.tsx        # Connection settings, language and theme switcher
   api/
     client.ts             # REST client with resilient API normalization

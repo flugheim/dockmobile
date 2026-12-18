@@ -5,6 +5,7 @@ import { Redirect, useFocusEffect, useNavigation } from 'expo-router';
 import { ConfirmDeleteModal } from '../../components/ConfirmDeleteModal';
 import { EnvironmentPicker } from '../../components/EnvironmentPicker';
 import { EnvironmentSwitcher } from '../../components/EnvironmentSwitcher';
+import { SearchInput } from '../../components/SearchInput';
 import { Button, EmptyState, ErrorBanner, IconButton } from '../../components/ui';
 import { Text } from '../../components/Text';
 import { useSettings } from '../../state/SettingsContext';
@@ -78,6 +79,7 @@ export default function ResourcesScreen() {
   const navigation = useNavigation();
 
   const [kind, setKind] = useState<Kind>('images');
+  const [query, setQuery] = useState('');
   const [images, setImages] = useState<DockerImage[]>([]);
   const [volumes, setVolumes] = useState<DockerVolume[]>([]);
   const [networks, setNetworks] = useState<DockerNetwork[]>([]);
@@ -151,8 +153,9 @@ export default function ResourcesScreen() {
   }, [navigation, settings?.envName, openEnvironmentPicker, load, t]);
 
   const rows = useMemo<RowModel[]>(() => {
+    let all: RowModel[];
     if (kind === 'images') {
-      return images.map((img) => {
+      all = images.map((img) => {
         const shortId = img.id.replace(/^sha256:/, '').slice(0, 12);
         return {
           key: img.id,
@@ -163,9 +166,8 @@ export default function ResourcesScreen() {
           confirmName: img.repoTags[0] ?? shortId,
         };
       });
-    }
-    if (kind === 'volumes') {
-      return volumes.map((v) => ({
+    } else if (kind === 'volumes') {
+      all = volumes.map((v) => ({
         key: v.name,
         title: v.name,
         subtitle: [v.driver, formatShortDate(v.createdAt, lang)]
@@ -175,16 +177,22 @@ export default function ResourcesScreen() {
         deleteId: v.name,
         confirmName: v.name,
       }));
+    } else {
+      all = networks.map((n) => ({
+        key: n.id,
+        title: n.name,
+        subtitle: [n.driver, n.scope, n.internal ? t('res_internal') : ''].filter(Boolean).join(' · '),
+        deleteKind: 'networks',
+        deleteId: n.id,
+        confirmName: n.name,
+      }));
     }
-    return networks.map((n) => ({
-      key: n.id,
-      title: n.name,
-      subtitle: [n.driver, n.scope, n.internal ? t('res_internal') : ''].filter(Boolean).join(' · '),
-      deleteKind: 'networks',
-      deleteId: n.id,
-      confirmName: n.name,
-    }));
-  }, [kind, images, volumes, networks, lang, t]);
+    const q = query.trim().toLowerCase();
+    if (!q) return all;
+    return all.filter(
+      (r) => r.title.toLowerCase().includes(q) || r.confirmName.toLowerCase().includes(q),
+    );
+  }, [kind, images, volumes, networks, lang, t, query]);
 
   const counts: Record<Kind, number> = {
     images: images.length,
@@ -247,6 +255,7 @@ export default function ResourcesScreen() {
     setImages([]);
     setVolumes([]);
     setNetworks([]);
+    setQuery('');
     await selectEnvironment(env);
   }
 
@@ -275,6 +284,13 @@ export default function ResourcesScreen() {
         onClose={() => setPickerOpen(false)}
       />
 
+      <SearchInput
+        value={query}
+        onChangeText={setQuery}
+        placeholder={t('search_resources')}
+        testID="search-resources"
+      />
+
       <View style={styles.kindRow}>
         {KINDS.map((k) => (
           <Button
@@ -298,7 +314,7 @@ export default function ResourcesScreen() {
           variant="danger"
           small
           loading={pruning}
-          disabled={pruning || rows.length === 0}
+          disabled={pruning || counts[kind] === 0}
           onPress={confirmPrune}
           testID={`prune-${kind}`}
         />
@@ -318,7 +334,13 @@ export default function ResourcesScreen() {
             tintColor={colors.accent}
           />
         }
-        ListEmptyComponent={<EmptyState title={t(EMPTY_KEYS[kind])} icon={emptyIcon} />}
+        ListEmptyComponent={
+          query.trim() ? (
+            <EmptyState title={t('search_noResults')} icon="search" />
+          ) : (
+            <EmptyState title={t(EMPTY_KEYS[kind])} icon={emptyIcon} />
+          )
+        }
         renderItem={({ item }) => (
           <View style={styles.rowCard}>
             <View style={styles.rowText}>

@@ -36,3 +36,15 @@ export function formatShortDate(value: number | string, locale: string): string 
     return d.toISOString().slice(0, 10);
   }
 }
+
+/** Kort dato + klokkeslett for aktivitetsloggen, f.eks. "17. des, 20:12". */
+export function formatEventTime(iso: string, locale: string): string {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '—';
+  try {
+    return d.toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  } catch {
+    return d.toISOString().slice(0, 16).replace('T', ' ');
+  }
+}

@@ -281,6 +281,16 @@ export default function ContainerDetailScreen() {
           })
         }
       />
+      <Button
+        label={t('nav_activity')}
+        icon="clock"
+        variant="secondary"
+        style={{ marginTop: 8 }}
+        onPress={() =>
+          router.push({ pathname: '/activity', params: { containerName: container.name } })
+        }
+        testID="detail-activity"
+      />
     </ScrollView>
   );
 }

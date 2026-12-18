@@ -14,6 +14,7 @@ import { ContainerCard } from '../../components/ContainerCard';
 import { ConfirmDeleteModal } from '../../components/ConfirmDeleteModal';
 import { EnvironmentPicker } from '../../components/EnvironmentPicker';
 import { EnvironmentSwitcher } from '../../components/EnvironmentSwitcher';
+import { SearchInput } from '../../components/SearchInput';
 import { HostInfoModal } from '../../components/HostInfoModal';
 import { Button, EmptyState, ErrorBanner, IconButton } from '../../components/ui';
 import { Icon } from '../../components/Icon';
@@ -48,6 +49,7 @@ export default function ContainersScreen() {
 
   const [containers, setContainers] = useState<Container[]>([]);
   const [filter, setFilter] = useState<Filter>('all');
+  const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [checkingUpdates, setCheckingUpdates] = useState(false);
@@ -71,17 +73,23 @@ export default function ContainersScreen() {
   const currentEnv = environments.find((e) => e.id === settings?.envId) ?? environments[0] ?? null;
 
   const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const bySearch = q
+      ? containers.filter(
+          (c) => c.name.toLowerCase().includes(q) || c.image.toLowerCase().includes(q),
+        )
+      : containers;
     switch (filter) {
       case 'running':
-        return containers.filter((c) => c.state === 'running');
+        return bySearch.filter((c) => c.state === 'running');
       case 'stopped':
-        return containers.filter((c) => c.state !== 'running');
+        return bySearch.filter((c) => c.state !== 'running');
       case 'updates':
-        return containers.filter((c) => c.updateAvailable);
+        return bySearch.filter((c) => c.updateAvailable);
       default:
-        return containers;
+        return bySearch;
     }
-  }, [containers, filter]);
+  }, [containers, filter, query]);
 
   const withUpdates = useMemo(() => containers.filter((c) => c.updateAvailable), [containers]);
 
@@ -177,6 +185,7 @@ export default function ContainersScreen() {
   async function onSelectEnvironment(env: DockhandEnvironment) {
     setPickerOpen(false);
     setContainers([]);
+    setQuery('');
     setLoading(true);
     await selectEnvironment(env);
   }
@@ -281,6 +290,13 @@ export default function ContainersScreen() {
 
       <HostInfoModal visible={infoOpen} environment={currentEnv} onClose={() => setInfoOpen(false)} />
 
+      <SearchInput
+        value={query}
+        onChangeText={setQuery}
+        placeholder={t('search_containers')}
+        testID="search-containers"
+      />
+
       {lastUpdated ? (
         <Text style={styles.updated}>
           {t('list_updatedAt', {
@@ -334,13 +350,17 @@ export default function ContainersScreen() {
           />
         }
         ListEmptyComponent={
-          <EmptyState
-            title={filter === 'updates' ? t('empty_updates') : t('empty_containers')}
-            hint={
-              filter === 'updates' ? t('empty_updatesHint') : t('empty_containersHint')
-            }
-            icon={filter === 'updates' ? 'download' : 'cube'}
-          />
+          query.trim() ? (
+            <EmptyState title={t('search_noResults')} icon="search" />
+          ) : (
+            <EmptyState
+              title={filter === 'updates' ? t('empty_updates') : t('empty_containers')}
+              hint={
+                filter === 'updates' ? t('empty_updatesHint') : t('empty_containersHint')
+              }
+              icon={filter === 'updates' ? 'download' : 'cube'}
+            />
+          )
         }
         renderItem={({ item }) => {
           const notesUrl = releaseNotesUrl(item.image);

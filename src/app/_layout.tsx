@@ -69,6 +69,7 @@ function RootNavigator() {
         <Stack.Screen name="container/[id]" options={{ title: t('nav_container') }} />
         <Stack.Screen name="logs/[id]" options={{ title: t('nav_logs') }} />
         <Stack.Screen name="create-stack" options={{ title: t('nav_createStack') }} />
+        <Stack.Screen name="activity" options={{ title: t('nav_activity') }} />
       </Stack>
     </>
   );

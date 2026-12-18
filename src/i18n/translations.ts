@@ -314,6 +314,32 @@ const en = {
   res_deleteNetworkTitle: "Delete network?",
   res_deleteNetworkMessage: "The network is removed. Containers must be disconnected first.",
 
+  // Aktivitet og søk
+  nav_activity: "Activity",
+  common_clear: "Clear",
+  search_containers: "Search containers …",
+  search_stacks: "Search stacks …",
+  search_resources: "Search resources …",
+  search_noResults: "No matches",
+  act_create: "Created",
+  act_start: "Started",
+  act_stop: "Stopped",
+  act_die: "Exited",
+  act_kill: "Killed",
+  act_restart: "Restarted",
+  act_pause: "Paused",
+  act_unpause: "Resumed",
+  act_update: "Updated",
+  act_oom: "Out of memory",
+  act_health: "Health check",
+  act_destroy: "Removed",
+  act_rename: "Renamed",
+  activity_empty: "No activity for this environment",
+  activity_emptyHint: "Activity must be enabled for the environment in Dockhand (Settings → Environments).",
+  activity_loadMore: "Load more",
+  activity_count_one: "1 event",
+  activity_count_other: "{n} events",
+
 } as const;
 
 export type TransKey = keyof typeof en;
@@ -608,6 +634,32 @@ const nb: Record<TransKey, string> = {
   res_deleteNetworkTitle: "Slette nettverk?",
   res_deleteNetworkMessage: "Nettverket fjernes. Containere må kobles fra først.",
 
+  // Aktivitet og søk
+  nav_activity: "Aktivitet",
+  common_clear: "Tøm",
+  search_containers: "Søk i containere …",
+  search_stacks: "Søk i stacker …",
+  search_resources: "Søk i ressurser …",
+  search_noResults: "Ingen treff",
+  act_create: "Opprettet",
+  act_start: "Startet",
+  act_stop: "Stoppet",
+  act_die: "Avsluttet",
+  act_kill: "Drept",
+  act_restart: "Startet på nytt",
+  act_pause: "Pauset",
+  act_unpause: "Gjenopptatt",
+  act_update: "Oppdatert",
+  act_oom: "Tom for minne",
+  act_health: "Helsesjekk",
+  act_destroy: "Fjernet",
+  act_rename: "Fikk nytt navn",
+  activity_empty: "Ingen aktivitet i dette miljøet",
+  activity_emptyHint: "Aktivitet må være slått på for miljøet i Dockhand (Innstillinger → Miljøer).",
+  activity_loadMore: "Last flere",
+  activity_count_one: "1 hendelse",
+  activity_count_other: "{n} hendelser",
+
 };
 
 const es: Record<TransKey, string> = {
@@ -880,6 +932,32 @@ const es: Record<TransKey, string> = {
   res_deleteNetworkTitle: "¿Eliminar red?",
   res_deleteNetworkMessage: "La red se elimina. Primero hay que desconectar los contenedores.",
 
+  // Aktivitet og søk
+  nav_activity: "Actividad",
+  common_clear: "Borrar",
+  search_containers: "Buscar contenedores …",
+  search_stacks: "Buscar stacks …",
+  search_resources: "Buscar recursos …",
+  search_noResults: "Sin resultados",
+  act_create: "Creado",
+  act_start: "Iniciado",
+  act_stop: "Detenido",
+  act_die: "Finalizado",
+  act_kill: "Matado",
+  act_restart: "Reiniciado",
+  act_pause: "Pausado",
+  act_unpause: "Reanudado",
+  act_update: "Actualizado",
+  act_oom: "Sin memoria",
+  act_health: "Chequeo de estado",
+  act_destroy: "Eliminado",
+  act_rename: "Renombrado",
+  activity_empty: "No hay actividad en este entorno",
+  activity_emptyHint: "La actividad debe estar activada para el entorno en Dockhand (Ajustes → Entornos).",
+  activity_loadMore: "Cargar más",
+  activity_count_one: "1 evento",
+  activity_count_other: "{n} eventos",
+
 };
 const fr: Record<TransKey, string> = {
   connect_subtitle: "Connectez-vous à votre propre serveur Dockhand pour gérer et mettre à jour les conteneurs.",
@@ -1150,6 +1228,32 @@ const fr: Record<TransKey, string> = {
   res_deleteVolumeMessage: "Le volume et ses données sont définitivement supprimés.",
   res_deleteNetworkTitle: "Supprimer le réseau ?",
   res_deleteNetworkMessage: "Le réseau est supprimé. Les conteneurs doivent d’abord être déconnectés.",
+
+  // Aktivitet og søk
+  nav_activity: "Activité",
+  common_clear: "Effacer",
+  search_containers: "Rechercher des conteneurs…",
+  search_stacks: "Rechercher des stacks…",
+  search_resources: "Rechercher dans les ressources…",
+  search_noResults: "Aucun résultat",
+  act_create: "Créé",
+  act_start: "Démarré",
+  act_stop: "Arrêté",
+  act_die: "Terminé",
+  act_kill: "Tué",
+  act_restart: "Redémarré",
+  act_pause: "Mis en pause",
+  act_unpause: "Repris",
+  act_update: "Mis à jour",
+  act_oom: "Mémoire insuffisante",
+  act_health: "Contrôle de santé",
+  act_destroy: "Supprimé",
+  act_rename: "Renommé",
+  activity_empty: "Aucune activité dans cet environnement",
+  activity_emptyHint: "L’activité doit être activée pour l’environnement dans Dockhand (Paramètres → Environnements).",
+  activity_loadMore: "Charger plus",
+  activity_count_one: "1 événement",
+  activity_count_other: "{n} événements",
 
 };
 export { en, nb };

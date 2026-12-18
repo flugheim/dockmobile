@@ -195,3 +195,16 @@ export interface PruneResult {
   /** Frigjorte bytes (0 når serveren ikke oppgir det). */
   reclaimed: number;
 }
+
+/** Én hendelse fra Dockhand sin aktivitetslogg (GET /api/activity). */
+export interface ActivityEvent {
+  id: number;
+  environmentId: number | null;
+  environmentName: string;
+  containerId: string;
+  containerName: string;
+  image: string;
+  action: string;
+  timestamp: string;
+  actorAttributes: Record<string, string> | null;
+}

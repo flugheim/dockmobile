@@ -65,6 +65,6 @@ Docs: https://docs.expo.dev/eas/index.md
    (short summary, ≤500 chars) for F-Droid.
 4. `npx tsc --noEmit && npx expo lint && npm test` must pass.
 5. Tag: `git tag -a v<version> -m "DockMobile <version>"` and push `master` +
-   the tag. The tag build creates the GitHub Release with the APK and AAB.
+   the tag. The tag build creates the GitHub Release with the APK (no AAB – not used by F-Droid, Obtainium or sideloading; add a manual job if Play Store publishing is ever needed).
 6. To test without releasing, run the **Build Android APK** workflow manually
    on a branch – branch runs only upload artifacts.

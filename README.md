@@ -92,7 +92,7 @@ and no telemetry**; your usage is never tracked.
 ## Building the APK
 
 ### Automated GitHub Actions (Recommended)
-Pushing a release tag builds the APK/AAB and publishes a GitHub Release whose body comes from `release-notes/v<version>.md`:
+Pushing a release tag builds the APK and publishes a GitHub Release whose body comes from `release-notes/v<version>.md`:
 ```bash
 git tag -a v1.6.0 -m "DockMobile 1.6.0"
 git push origin v1.6.0

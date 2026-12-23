@@ -12,7 +12,7 @@ import { useSettings } from '../state/SettingsContext';
 import {
   clearNotifySnapshot,
   ensureNotificationChannel,
-  loadLastChecked,
+  loadNotifyDiagnostics,
   loadNotifyRules,
   registerNotificationTask,
   requestNotificationPermission,
@@ -21,6 +21,7 @@ import {
   saveNotifyRules,
   sendTestNotification,
   unregisterNotificationTask,
+  type NotifyDiagnostics,
 } from '../state/notifications';
 import type { ComposeStack, Container, DockhandEnvironment } from '../types';
 import { defaultRules, ruleKey, type NotifyRules } from '../utils/notifyDiff';
@@ -58,7 +59,7 @@ export default function NotificationsScreen() {
   const envId = settings?.envId ?? null;
 
   const [rules, setRules] = useState<NotifyRules>(defaultRules());
-  const [lastChecked, setLastChecked] = useState<string | null>(null);
+  const [diag, setDiag] = useState<NotifyDiagnostics>({ lastChecked: null, lastAttempt: null, lastError: null });
   const [containers, setContainers] = useState<Container[]>([]);
   const [stacks, setStacks] = useState<ComposeStack[]>([]);
   const [loadingEnv, setLoadingEnv] = useState(true);
@@ -76,9 +77,9 @@ export default function NotificationsScreen() {
   }, [refreshEnvironments]);
 
   const loadRules = useCallback(async () => {
-    const [r, lc] = await Promise.all([loadNotifyRules(), loadLastChecked()]);
+    const [r, d] = await Promise.all([loadNotifyRules(), loadNotifyDiagnostics()]);
     setRules(r);
-    setLastChecked(lc);
+    setDiag(d);
   }, []);
 
   const loadEnv = useCallback(async () => {
@@ -183,7 +184,7 @@ export default function NotificationsScreen() {
     setChecking(true);
     try {
       const messages = await runNotificationCheck();
-      setLastChecked(await loadLastChecked());
+      setDiag(await loadNotifyDiagnostics());
       dialog.alert({
         title: t('notify_checkDoneTitle'),
         message:
@@ -241,7 +242,11 @@ export default function NotificationsScreen() {
     return <Redirect href="/connect" />;
   }
 
-  const checkedText = lastChecked ? formatChecked(lastChecked, lang) : null;
+  const checkedText = diag.lastChecked ? formatChecked(diag.lastChecked, lang) : null;
+  const attemptText =
+    diag.lastAttempt && diag.lastAttempt !== diag.lastChecked
+      ? formatChecked(diag.lastAttempt, lang)
+      : null;
   const trackColor = { false: colors.border, true: colors.accent };
 
   return (
@@ -272,6 +277,12 @@ export default function NotificationsScreen() {
           <Text style={styles.note}>{t('notify_masterNote')}</Text>
           {checkedText ? (
             <Text style={styles.meta}>{t('notify_lastChecked', { time: checkedText })}</Text>
+          ) : null}
+          {attemptText ? (
+            <Text style={styles.meta}>{t('notify_lastAttempt', { time: attemptText })}</Text>
+          ) : null}
+          {diag.lastError ? (
+            <Text style={styles.errorText}>{t('notify_lastError', { message: diag.lastError })}</Text>
           ) : null}
           <View style={styles.buttonRow}>
             <Button
@@ -414,6 +425,7 @@ const makeStyles = (colors: Palette) =>
     buttonRow: { flexDirection: 'row', gap: 8, marginTop: 2 },
     buttonCol: { flex: 1 },
     meta: { color: colors.textMuted, fontSize: 10.5 },
+    errorText: { color: colors.red, fontSize: 10.5, lineHeight: 15 },
     muted: { color: colors.textDim, fontSize: 12, paddingHorizontal: 2 },
     section: { gap: 6 },
     sectionTitle: {

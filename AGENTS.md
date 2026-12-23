@@ -55,6 +55,15 @@ Docs: https://docs.expo.dev/eas/index.md
   native changes and re-apply the version snippet if the folder is regenerated.
 - CI verifies the built APK's badging against `app.json` before releasing.
 
+## Background notifications and the app entry
+
+`package.json` points `main` at `index.js`, which imports
+`src/state/notifications` before `expo-router/entry`. `TaskManager.defineTask`
+for the background notification check has to run while the JS bundle is
+evaluated – in a headless WorkManager launch `app/_layout.tsx` is not loaded, so
+defining the task only from the layout silently makes the task undefined (and
+TaskManager unregisters it). Keep that import in `index.js`.
+
 ## Release checklist
 
 1. Bump `version` in `package.json` and `app.json`, plus

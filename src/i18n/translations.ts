@@ -365,6 +365,10 @@ const en = {
   notify_checkResult_one: "1 alert sent.",
   notify_checkResult_other: "{n} alerts sent.",
 
+  // Varsler: diagnostikk
+  notify_lastAttempt: "Last attempt: {time}",
+  notify_lastError: "Last error: {message}",
+
 } as const;
 
 export type TransKey = keyof typeof en;
@@ -710,6 +714,10 @@ const nb: Record<TransKey, string> = {
   notify_checkResult_one: "1 varsel sendt.",
   notify_checkResult_other: "{n} varsler sendt.",
 
+  // Varsler: diagnostikk
+  notify_lastAttempt: "Siste forsøk: {time}",
+  notify_lastError: "Siste feil: {message}",
+
 };
 
 const es: Record<TransKey, string> = {
@@ -1033,6 +1041,10 @@ const es: Record<TransKey, string> = {
   notify_checkResult_one: "1 alerta enviada.",
   notify_checkResult_other: "{n} alertas enviadas.",
 
+  // Varsler: diagnostikk
+  notify_lastAttempt: "Último intento: {time}",
+  notify_lastError: "Último error: {message}",
+
 };
 const fr: Record<TransKey, string> = {
   connect_subtitle: "Connectez-vous à votre propre serveur Dockhand pour gérer et mettre à jour les conteneurs.",
@@ -1354,6 +1366,10 @@ const fr: Record<TransKey, string> = {
   notify_checkResult_none: "Aucun changement : tout ce qui est surveillé fonctionne.",
   notify_checkResult_one: "1 alerte envoyée.",
   notify_checkResult_other: "{n} alertes envoyées.",
+
+  // Varsler: diagnostikk
+  notify_lastAttempt: "Dernière tentative : {time}",
+  notify_lastError: "Dernière erreur : {message}",
 
 };
 export { en, nb };

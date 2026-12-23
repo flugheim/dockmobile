@@ -1,7 +1,7 @@
 {
   "name": "dockhand-app",
   "version": "1.6.4",
-  "main": "expo-router/entry",
+  "main": "index.js",
   "dependencies": {
     "@react-native-async-storage/async-storage": "2.2.0",
     "expo": "~57.0.30",

@@ -160,15 +160,29 @@ export function DialogProvider({ children }: { children: React.ReactNode }) {
         onRequestClose={dismiss}
         statusBarTranslucent
       >
-        <Pressable style={styles.backdrop} onPress={dismiss}>
+        {/*
+          Bakgrunnen er et eget absolutt-lag bak kortet – ikke et Pressable-omslag.
+          Et Pressable rundt kortet tok over touch-hendelsene på Android, så
+          ScrollView-en i lange dialoger (f.eks. endringsloggen) ikke lot seg rulle.
+        */}
+        <View style={styles.root}>
+          <Pressable
+            style={[StyleSheet.absoluteFill, styles.backdrop]}
+            onPress={dismiss}
+            accessibilityLabel="close"
+          />
           {config ? (
-            <Pressable style={styles.card} onPress={() => {}}>
+            <View style={styles.card}>
               <View style={styles.header}>
                 {headerIcon ? <Icon name={headerIcon} size={20} color={iconColor} /> : null}
                 <Text style={styles.title}>{config.title}</Text>
               </View>
               {config.body ? (
-                <ScrollView style={styles.bodyBox} contentContainerStyle={styles.bodyContent}>
+                <ScrollView
+                  style={styles.bodyBox}
+                  contentContainerStyle={styles.bodyContent}
+                  showsVerticalScrollIndicator
+                >
                   <Text style={styles.bodyText} selectable>
                     {config.body}
                   </Text>
@@ -192,9 +206,9 @@ export function DialogProvider({ children }: { children: React.ReactNode }) {
                   />
                 ))}
               </View>
-            </Pressable>
+            </View>
           ) : null}
-        </Pressable>
+        </View>
       </Modal>
     </DialogContext.Provider>
   );
@@ -208,13 +222,13 @@ export function useDialog(): DialogApi {
 
 const makeStyles = (colors: Palette) =>
   StyleSheet.create({
-    backdrop: {
+    root: {
       flex: 1,
-      backgroundColor: colors.overlay,
       alignItems: 'center',
       justifyContent: 'center',
       padding: 24,
     },
+    backdrop: { backgroundColor: colors.overlay },
     card: {
       width: '100%',
       maxWidth: 420,

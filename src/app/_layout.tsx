@@ -1,11 +1,10 @@
 import React from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { AppState, View } from 'react-native';
+import { View } from 'react-native';
 import { useFonts } from 'expo-font';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { SettingsProvider, useSettings } from '../state/SettingsContext';
-import { initBackgroundNotifications, runNotificationCheck } from '../state/notifications';
 import { DialogProvider } from '../components/Dialog';
 import { font } from '../theme';
 import { useTheme } from '../theme/styles';
@@ -33,18 +32,6 @@ export default function RootLayout() {
 
 function Root({ fontsLoaded, fontError }: { fontsLoaded: boolean; fontError: Error | null }) {
   const { ready } = useSettings();
-
-  React.useEffect(() => {
-    if (!ready) return;
-    void initBackgroundNotifications();
-    // Også sjekk når appen åpnes / kommer tilbake til forgrunnen, så varsler ikke
-    // blir liggende til neste bakgrunnskjøring (WorkManager kjører ikke i forgrunnen).
-    void runNotificationCheck();
-    const sub = AppState.addEventListener('change', (state) => {
-      if (state === 'active') void runNotificationCheck();
-    });
-    return () => sub.remove();
-  }, [ready]);
 
   React.useEffect(() => {
     if (fontError) {
@@ -86,7 +73,6 @@ function RootNavigator() {
         <Stack.Screen name="logs/[id]" options={{ title: t('nav_logs') }} />
         <Stack.Screen name="create-stack" options={{ title: t('nav_createStack') }} />
         <Stack.Screen name="activity" options={{ title: t('nav_activity') }} />
-        <Stack.Screen name="notifications" options={{ title: t('nav_notifications') }} />
       </Stack>
     </>
   );

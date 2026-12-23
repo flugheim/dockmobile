@@ -10,7 +10,6 @@ export const glyphs = {
   cog: '\u{f0493}', // 󰒓
   info: '\u{f02fc}', // 󰋼
   search: '\u{f0349}', // 󰍉
-  bell: '\u{f009a}', // 󰂚
   close: '\u{f0156}', // 󰅖
   check: '\u{f012c}', // 󰄬
   plus: '\u{f0415}', // 󰐕

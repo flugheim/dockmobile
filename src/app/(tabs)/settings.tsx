@@ -1,4 +1,4 @@
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Constants from 'expo-constants';
@@ -30,7 +30,6 @@ export default function SettingsScreen() {
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const dialog = useDialog();
-  const router = useRouter();
   const [testing, setTesting] = useState(false);
 
   useFocusEffect(
@@ -151,17 +150,6 @@ export default function SettingsScreen() {
             </Pressable>
           );
         })}
-      </View>
-
-      <Text style={styles.groupTitle}>{t('settings_notifications')}</Text>
-      <View style={styles.card}>
-        <Button
-          label={t('nav_notifications')}
-          icon="bell"
-          variant="secondary"
-          onPress={() => router.push('/notifications')}
-          testID="open-notifications"
-        />
       </View>
 
       {environments.length > 1 ? (

@@ -340,35 +340,6 @@ const en = {
   activity_count_one: "1 event",
   activity_count_other: "{n} events",
 
-  // Varsler
-  nav_notifications: "Notifications",
-  settings_notifications: "Notifications",
-  notify_masterTitle: "Background alerts",
-  notify_masterNote: "Checks your Dockhand server in the background about every 15 minutes and notifies when a watched environment, stack or container goes down. Android may delay checks, and stops them if the app is force-closed. Use \"Check now\" to run a check immediately.",
-  notify_envOffline: "Notify when this environment is unreachable",
-  notify_stacksTitle: "Notify when a stack stops",
-  notify_containersTitle: "Notify when a container stops",
-  notify_lastChecked: "Last checked: {time}",
-  notify_permTitle: "Notifications are blocked",
-  notify_permMessage: "Allow notifications for DockMobile in Android settings to use alerts.",
-  notify_test: "Send test notification",
-  notify_testTitle: "Test notification",
-  notify_testBody: "Background notifications are enabled.",
-  notify_titleEnvDown: "Environment unreachable",
-  notify_titleContainerStopped: "Container stopped",
-  notify_titleStackStopped: "Stack stopped",
-
-  // Varsler: sjekk nå
-  notify_checkNow: "Check now",
-  notify_checkDoneTitle: "Check complete",
-  notify_checkResult_none: "No changes – everything watched is up.",
-  notify_checkResult_one: "1 alert sent.",
-  notify_checkResult_other: "{n} alerts sent.",
-
-  // Varsler: diagnostikk
-  notify_lastAttempt: "Last attempt: {time}",
-  notify_lastError: "Last error: {message}",
-
 } as const;
 
 export type TransKey = keyof typeof en;
@@ -689,35 +660,6 @@ const nb: Record<TransKey, string> = {
   activity_count_one: "1 hendelse",
   activity_count_other: "{n} hendelser",
 
-  // Varsler
-  nav_notifications: "Varsler",
-  settings_notifications: "Varsler",
-  notify_masterTitle: "Bakgrunnsvarsler",
-  notify_masterNote: "Sjekker Dockhand-serveren i bakgrunnen omtrent hvert 15. minutt og varsler når et overvåket miljø, en stack eller en container går ned. Android kan utsette sjekkene, og stopper dem hvis appen tvangslukkes. Bruk «Sjekk nå» for å kjøre en sjekk med en gang.",
-  notify_envOffline: "Varsle når dette miljøet er utilgjengelig",
-  notify_stacksTitle: "Varsle når en stack stopper",
-  notify_containersTitle: "Varsle når en container stopper",
-  notify_lastChecked: "Sist sjekket: {time}",
-  notify_permTitle: "Varsler er blokkert",
-  notify_permMessage: "Tillat varsler for DockMobile i Android-innstillingene for å bruke varsler.",
-  notify_test: "Send testvarsel",
-  notify_testTitle: "Testvarsel",
-  notify_testBody: "Bakgrunnsvarsler er slått på.",
-  notify_titleEnvDown: "Miljøet er utilgjengelig",
-  notify_titleContainerStopped: "Container stoppet",
-  notify_titleStackStopped: "Stack stoppet",
-
-  // Varsler: sjekk nå
-  notify_checkNow: "Sjekk nå",
-  notify_checkDoneTitle: "Sjekk fullført",
-  notify_checkResult_none: "Ingen endringer – alt overvåket er oppe.",
-  notify_checkResult_one: "1 varsel sendt.",
-  notify_checkResult_other: "{n} varsler sendt.",
-
-  // Varsler: diagnostikk
-  notify_lastAttempt: "Siste forsøk: {time}",
-  notify_lastError: "Siste feil: {message}",
-
 };
 
 const es: Record<TransKey, string> = {
@@ -1016,35 +958,6 @@ const es: Record<TransKey, string> = {
   activity_count_one: "1 evento",
   activity_count_other: "{n} eventos",
 
-  // Varsler
-  nav_notifications: "Notificaciones",
-  settings_notifications: "Notificaciones",
-  notify_masterTitle: "Alertas en segundo plano",
-  notify_masterNote: "Comprueba tu servidor Dockhand en segundo plano cada 15 minutos aproximadamente y avisa cuando un entorno, stack o contenedor vigilado deja de funcionar. Android puede retrasar las comprobaciones y las detiene si la app se cierra a la fuerza. Usa «Comprobar ahora» para ejecutar una comprobación de inmediato.",
-  notify_envOffline: "Avisar cuando este entorno no esté disponible",
-  notify_stacksTitle: "Avisar cuando se detiene un stack",
-  notify_containersTitle: "Avisar cuando se detiene un contenedor",
-  notify_lastChecked: "Última comprobación: {time}",
-  notify_permTitle: "Las notificaciones están bloqueadas",
-  notify_permMessage: "Permite las notificaciones de DockMobile en los ajustes de Android para usar las alertas.",
-  notify_test: "Enviar notificación de prueba",
-  notify_testTitle: "Notificación de prueba",
-  notify_testBody: "Las notificaciones en segundo plano están activadas.",
-  notify_titleEnvDown: "Entorno inaccesible",
-  notify_titleContainerStopped: "Contenedor detenido",
-  notify_titleStackStopped: "Stack detenido",
-
-  // Varsler: sjekk nå
-  notify_checkNow: "Comprobar ahora",
-  notify_checkDoneTitle: "Comprobación completada",
-  notify_checkResult_none: "Sin cambios: todo lo vigilado está activo.",
-  notify_checkResult_one: "1 alerta enviada.",
-  notify_checkResult_other: "{n} alertas enviadas.",
-
-  // Varsler: diagnostikk
-  notify_lastAttempt: "Último intento: {time}",
-  notify_lastError: "Último error: {message}",
-
 };
 const fr: Record<TransKey, string> = {
   connect_subtitle: "Connectez-vous à votre propre serveur Dockhand pour gérer et mettre à jour les conteneurs.",
@@ -1341,35 +1254,6 @@ const fr: Record<TransKey, string> = {
   activity_loadMore: "Charger plus",
   activity_count_one: "1 événement",
   activity_count_other: "{n} événements",
-
-  // Varsler
-  nav_notifications: "Notifications",
-  settings_notifications: "Notifications",
-  notify_masterTitle: "Alertes en arrière-plan",
-  notify_masterNote: "Vérifie votre serveur Dockhand en arrière-plan toutes les 15 minutes environ et vous avertit lorsqu’un environnement, un stack ou un conteneur surveillé tombe. Android peut retarder les vérifications et les arrête si l’application est fermée de force. Utilisez « Vérifier maintenant » pour lancer une vérification immédiate.",
-  notify_envOffline: "Avertir lorsque cet environnement est injoignable",
-  notify_stacksTitle: "Avertir lorsqu’un stack s’arrête",
-  notify_containersTitle: "Avertir lorsqu’un conteneur s’arrête",
-  notify_lastChecked: "Dernière vérification : {time}",
-  notify_permTitle: "Les notifications sont bloquées",
-  notify_permMessage: "Autorisez les notifications pour DockMobile dans les paramètres Android pour utiliser les alertes.",
-  notify_test: "Envoyer une notification de test",
-  notify_testTitle: "Notification de test",
-  notify_testBody: "Les notifications en arrière-plan sont activées.",
-  notify_titleEnvDown: "Environnement injoignable",
-  notify_titleContainerStopped: "Conteneur arrêté",
-  notify_titleStackStopped: "Stack arrêté",
-
-  // Varsler: sjekk nå
-  notify_checkNow: "Vérifier maintenant",
-  notify_checkDoneTitle: "Vérification terminée",
-  notify_checkResult_none: "Aucun changement : tout ce qui est surveillé fonctionne.",
-  notify_checkResult_one: "1 alerte envoyée.",
-  notify_checkResult_other: "{n} alertes envoyées.",
-
-  // Varsler: diagnostikk
-  notify_lastAttempt: "Dernière tentative : {time}",
-  notify_lastError: "Dernière erreur : {message}",
 
 };
 export { en, nb };

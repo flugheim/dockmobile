@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import { useFonts } from 'expo-font';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { SettingsProvider, useSettings } from '../state/SettingsContext';
+import { DialogProvider } from '../components/Dialog';
 import { font } from '../theme';
 import { useTheme } from '../theme/styles';
 
@@ -21,7 +22,9 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <SettingsProvider>
-        <Root fontsLoaded={fontsLoaded} fontError={fontError} />
+        <DialogProvider>
+          <Root fontsLoaded={fontsLoaded} fontError={fontError} />
+        </DialogProvider>
       </SettingsProvider>
     </SafeAreaProvider>
   );

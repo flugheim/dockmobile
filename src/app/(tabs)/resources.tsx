@@ -1,8 +1,9 @@
 import React, { useCallback, useLayoutEffect, useMemo, useState } from 'react';
-import { Alert, FlatList, RefreshControl, StyleSheet, View } from 'react-native';
+import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { Redirect, useFocusEffect, useNavigation } from 'expo-router';
 
 import { ConfirmDeleteModal } from '../../components/ConfirmDeleteModal';
+import { useDialog } from '../../components/Dialog';
 import { EnvironmentPicker } from '../../components/EnvironmentPicker';
 import { EnvironmentSwitcher } from '../../components/EnvironmentSwitcher';
 import { SearchInput } from '../../components/SearchInput';
@@ -77,6 +78,7 @@ export default function ResourcesScreen() {
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const navigation = useNavigation();
+  const dialog = useDialog();
 
   const [kind, setKind] = useState<Kind>('images');
   const [query, setQuery] = useState('');
@@ -204,10 +206,13 @@ export default function ResourcesScreen() {
 
   function confirmPrune() {
     const k = kind;
-    Alert.alert(t(TITLE_KEYS[k]), t(MESSAGE_KEYS[k]), [
-      { text: t('common_cancel'), style: 'cancel' },
-      { text: t('common_delete'), style: 'destructive', onPress: () => void runPrune(k) },
-    ]);
+    dialog.confirm({
+      title: t(TITLE_KEYS[k]),
+      message: t(MESSAGE_KEYS[k]),
+      confirmLabel: t('common_delete'),
+      destructive: true,
+      onConfirm: () => void runPrune(k),
+    });
   }
 
   async function runPrune(k: Kind) {
@@ -220,15 +225,17 @@ export default function ResourcesScreen() {
           : k === 'volumes'
             ? await client.pruneVolumes()
             : await client.pruneNetworks();
-      Alert.alert(
-        t('res_pruneDoneTitle'),
-        res.removed === 1
-          ? t('res_pruneDone_one', { n: 1 })
-          : t('res_pruneDone_other', { n: res.removed }),
-      );
+      dialog.alert({
+        title: t('res_pruneDoneTitle'),
+        message:
+          res.removed === 1
+            ? t('res_pruneDone_one', { n: 1 })
+            : t('res_pruneDone_other', { n: res.removed }),
+        tone: 'success',
+      });
       void load('refresh');
     } catch (e) {
-      Alert.alert(t('actionFailed'), e instanceof Error ? e.message : String(e));
+      dialog.alert({ title: t('actionFailed'), message: e instanceof Error ? e.message : String(e), tone: 'error' });
     } finally {
       setPruning(false);
     }
@@ -244,7 +251,7 @@ export default function ResourcesScreen() {
       setDeleteTarget(null);
       void load('refresh');
     } catch (e) {
-      Alert.alert(t('actionFailed'), e instanceof Error ? e.message : String(e));
+      dialog.alert({ title: t('actionFailed'), message: e instanceof Error ? e.message : String(e), tone: 'error' });
     } finally {
       setDeleting(false);
     }

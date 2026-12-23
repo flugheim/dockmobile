@@ -1,7 +1,8 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Constants from 'expo-constants';
+import { useDialog } from '../../components/Dialog';
 import { Button } from '../../components/ui';
 import { Icon } from '../../components/Icon';
 import { Text } from '../../components/Text';
@@ -28,6 +29,7 @@ export default function SettingsScreen() {
   } = useSettings();
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
+  const dialog = useDialog();
   const [testing, setTesting] = useState(false);
 
   useFocusEffect(
@@ -41,25 +43,33 @@ export default function SettingsScreen() {
     setTesting(true);
     try {
       const envs = await client.getEnvironments();
-      Alert.alert(
-        t('settings_testOk'),
-        envs.length === 1
-          ? t('settings_connectedOne', { name: envs[0].name })
-          : t('settings_connectedMany', { n: envs.length }),
-        [{ text: t('common_ok') }],
-      );
+      dialog.alert({
+        title: t('settings_testOk'),
+        message:
+          envs.length === 1
+            ? t('settings_connectedOne', { name: envs[0].name })
+            : t('settings_connectedMany', { n: envs.length }),
+        tone: 'success',
+      });
     } catch (e) {
-      Alert.alert(t('settings_testFailed'), e instanceof Error ? e.message : String(e), [{ text: t('common_ok') }]);
+      dialog.alert({
+        title: t('settings_testFailed'),
+        message: e instanceof Error ? e.message : String(e),
+        tone: 'error',
+      });
     } finally {
       setTesting(false);
     }
   }
 
   function confirmDisconnect() {
-    Alert.alert(t('settings_confirmRemoveTitle'), t('settings_confirmRemoveMessage'), [
-      { text: t('common_cancel'), style: 'cancel' },
-      { text: t('settings_removeConfirm'), style: 'destructive', onPress: () => void disconnect() },
-    ]);
+    dialog.confirm({
+      title: t('settings_confirmRemoveTitle'),
+      message: t('settings_confirmRemoveMessage'),
+      confirmLabel: t('settings_removeConfirm'),
+      destructive: true,
+      onConfirm: () => void disconnect(),
+    });
   }
 
   const langLabel = (choice: LangChoice): string => {
@@ -167,9 +177,7 @@ export default function SettingsScreen() {
           label={t('settings_changelog')}
           icon="file"
           variant="secondary"
-          onPress={() =>
-            Alert.alert(t('settings_changelogTitle'), CHANGELOG, [{ text: t('common_ok') }])
-          }
+          onPress={() => dialog.info({ title: t('settings_changelogTitle'), body: CHANGELOG })}
           style={{ marginTop: 10 }}
         />
         <Text style={styles.about}>{t('settings_about1')}</Text>

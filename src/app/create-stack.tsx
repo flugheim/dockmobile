@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  Alert,
   ScrollView,
   StyleSheet,
   Switch,
@@ -9,6 +8,7 @@ import {
   View,
 } from 'react-native';
 import { Redirect, Stack, useRouter } from 'expo-router';
+import { useDialog } from '../components/Dialog';
 import { Button, ErrorBanner } from '../components/ui';
 import { Icon } from '../components/Icon';
 import { Text } from '../components/Text';
@@ -22,6 +22,7 @@ export default function CreateStackScreen() {
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const router = useRouter();
+  const dialog = useDialog();
   const [name, setName] = useState('');
   const [compose, setCompose] = useState('');
   const [start, setStart] = useState(true);
@@ -62,9 +63,12 @@ export default function CreateStackScreen() {
         .filter((ev) => ev.key.trim().length > 0)
         .map((ev) => ({ key: ev.key.trim(), value: ev.value, isSecret: ev.isSecret }));
       await client.createStack(name.trim(), compose, start, vars);
-      Alert.alert(t('stack_created'), name.trim(), [
-        { text: t('common_ok'), onPress: () => router.back() },
-      ]);
+      dialog.alert({
+        title: t('stack_created'),
+        message: name.trim(),
+        tone: 'success',
+        onClose: () => router.back(),
+      });
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {

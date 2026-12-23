@@ -1,7 +1,6 @@
 import React, { useCallback, useLayoutEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   FlatList,
   RefreshControl,
   StyleSheet,
@@ -12,6 +11,7 @@ import { Redirect, useNavigation, useRouter, useFocusEffect } from 'expo-router'
 
 import { ContainerCard } from '../../components/ContainerCard';
 import { ConfirmDeleteModal } from '../../components/ConfirmDeleteModal';
+import { useDialog } from '../../components/Dialog';
 import { EnvironmentPicker } from '../../components/EnvironmentPicker';
 import { EnvironmentSwitcher } from '../../components/EnvironmentSwitcher';
 import { SearchInput } from '../../components/SearchInput';
@@ -44,6 +44,7 @@ export default function ContainersScreen() {
   const styles = useThemedStyles(makeStyles);
   const router = useRouter();
   const navigation = useNavigation();
+  const dialog = useDialog();
 
   const containerStats = useContainerStats();
 
@@ -146,11 +147,11 @@ export default function ContainersScreen() {
         })),
       );
     } catch (e) {
-      Alert.alert(t('actionFailed'), e instanceof Error ? e.message : String(e));
+      dialog.alert({ title: t('actionFailed'), message: e instanceof Error ? e.message : String(e), tone: 'error' });
     } finally {
       setCheckingUpdates(false);
     }
-  }, [client, containers, t]);
+  }, [client, containers, t, dialog]);
 
   async function updateContainers(ids: string[]) {
     if (!client) return;
@@ -159,27 +160,23 @@ export default function ContainersScreen() {
       await client.updateContainers(ids);
       void load('refresh');
     } catch (e) {
-      Alert.alert(t('actionFailed'), e instanceof Error ? e.message : String(e));
+      dialog.alert({ title: t('actionFailed'), message: e instanceof Error ? e.message : String(e), tone: 'error' });
     } finally {
       setUpdatingAll(false);
     }
   }
 
   function confirmUpdateAll() {
-    Alert.alert(
-      t('confirmUpdateAllTitle'),
-      withUpdates.length === 1
-        ? t('confirmUpdateAll_one')
-        : t('confirmUpdateAll_other', { n: withUpdates.length }),
-      [
-        { text: t('common_cancel'), style: 'cancel' },
-        {
-          text: t('updateAll'),
-          style: 'destructive',
-          onPress: () => void updateContainers(withUpdates.map((c) => c.id)),
-        },
-      ],
-    );
+    dialog.confirm({
+      title: t('confirmUpdateAllTitle'),
+      message:
+        withUpdates.length === 1
+          ? t('confirmUpdateAll_one')
+          : t('confirmUpdateAll_other', { n: withUpdates.length }),
+      confirmLabel: t('updateAll'),
+      destructive: true,
+      onConfirm: () => void updateContainers(withUpdates.map((c) => c.id)),
+    });
   }
 
   async function onSelectEnvironment(env: DockhandEnvironment) {
@@ -198,7 +195,7 @@ export default function ContainersScreen() {
       setDeleteTarget(null);
       void load('refresh');
     } catch (e) {
-      Alert.alert(t('actionFailed'), e instanceof Error ? e.message : String(e));
+      dialog.alert({ title: t('actionFailed'), message: e instanceof Error ? e.message : String(e), tone: 'error' });
     } finally {
       setDeleteBusy(false);
     }
@@ -211,7 +208,7 @@ export default function ContainersScreen() {
         setTimeout(() => void load('refresh'), 1200);
       })
       .catch((e) => {
-        Alert.alert(t('actionFailed'), e instanceof Error ? e.message : String(e));
+        dialog.alert({ title: t('actionFailed'), message: e instanceof Error ? e.message : String(e), tone: 'error' });
       })
       .finally(() => {
         setBusyId(null);
@@ -372,20 +369,19 @@ export default function ContainersScreen() {
             onPress={() => router.push(`/container/${item.id}`)}
             onStart={() => void runAction(item.id, () => client!.startContainer(item.id))}
             onStop={() => {
-              Alert.alert(t('confirmStopTitle', { name: item.name }), t('confirmStopMessage'), [
-                { text: t('common_cancel'), style: 'cancel' },
-                {
-                  text: t('common_stop'),
-                  style: 'destructive',
-                  onPress: () => void runAction(item.id, () => client!.stopContainer(item.id)),
-                },
-              ]);
+              dialog.confirm({
+                title: t('confirmStopTitle', { name: item.name }),
+                message: t('confirmStopMessage'),
+                confirmLabel: t('common_stop'),
+                destructive: true,
+                onConfirm: () => void runAction(item.id, () => client!.stopContainer(item.id)),
+              });
             }}
             onRestart={() => void runAction(item.id, () => client!.restartContainer(item.id))}
             onUpdate={() => void updateContainers([item.id])}
             onReleaseNotes={
               notesUrl
-                ? () => void Linking.openURL(notesUrl).catch(() => Alert.alert(t('actionFailed')))
+                ? () => void Linking.openURL(notesUrl).catch(() => dialog.alert({ title: t('actionFailed'), tone: 'error' }))
                 : undefined
             }
             onDelete={() => setDeleteTarget(item)}

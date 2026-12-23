@@ -1,6 +1,5 @@
 import React, { useCallback, useLayoutEffect, useMemo, useState } from 'react';
 import {
-  Alert,
   FlatList,
   Modal,
   Pressable,
@@ -13,6 +12,7 @@ import { Redirect, useNavigation, useRouter, useFocusEffect } from 'expo-router'
 
 import { StackCard } from '../../components/StackCard';
 import { ConfirmDeleteModal } from '../../components/ConfirmDeleteModal';
+import { useDialog } from '../../components/Dialog';
 import { EnvironmentPicker } from '../../components/EnvironmentPicker';
 import { EnvironmentSwitcher } from '../../components/EnvironmentSwitcher';
 import { SearchInput } from '../../components/SearchInput';
@@ -35,6 +35,7 @@ export default function StacksScreen() {
   const modalStyles = useThemedStyles(makeModalStyles);
   const router = useRouter();
   const navigation = useNavigation();
+  const dialog = useDialog();
 
   const stackStats = useStackStats();
 
@@ -115,35 +116,38 @@ export default function StacksScreen() {
       setDeployTarget(null);
       void load('refresh');
     } catch (e) {
-      Alert.alert(t('actionFailed'), e instanceof Error ? e.message : String(e));
+      dialog.alert({ title: t('actionFailed'), message: e instanceof Error ? e.message : String(e), tone: 'error' });
     } finally {
       setDeployBusy(false);
     }
   }
 
   function confirmRestart(name: string) {
-    Alert.alert(t('confirmRestartTitle', { name }), t('confirmRestartMessage'), [
-      { text: t('common_cancel'), style: 'cancel' },
-      {
-        text: t('common_restart'),
-        style: 'destructive',
-        onPress: () => {
-          setBusyName(name);
-          if (!client) return;
-          client
-            .restartStack(name)
-            .then(() => {
-              setTimeout(() => void load('refresh'), 1500);
-            })
-            .catch((e) => {
-              Alert.alert(t('actionFailed'), e instanceof Error ? e.message : String(e));
-            })
-            .finally(() => {
-              setBusyName(null);
+    dialog.confirm({
+      title: t('confirmRestartTitle', { name }),
+      message: t('confirmRestartMessage'),
+      confirmLabel: t('common_restart'),
+      destructive: true,
+      onConfirm: () => {
+        setBusyName(name);
+        if (!client) return;
+        client
+          .restartStack(name)
+          .then(() => {
+            setTimeout(() => void load('refresh'), 1500);
+          })
+          .catch((e) => {
+            dialog.alert({
+              title: t('actionFailed'),
+              message: e instanceof Error ? e.message : String(e),
+              tone: 'error',
             });
-        },
+          })
+          .finally(() => {
+            setBusyName(null);
+          });
       },
-    ]);
+    });
   }
 
   async function handleDeleteStack() {
@@ -154,7 +158,7 @@ export default function StacksScreen() {
       setDeleteTarget(null);
       void load('refresh');
     } catch (e) {
-      Alert.alert(t('actionFailed'), e instanceof Error ? e.message : String(e));
+      dialog.alert({ title: t('actionFailed'), message: e instanceof Error ? e.message : String(e), tone: 'error' });
     } finally {
       setDeleteBusy(false);
     }

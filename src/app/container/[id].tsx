@@ -1,6 +1,7 @@
 import { Stack, useLocalSearchParams, useRouter, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { useDialog } from '../../components/Dialog';
 import { Button, ErrorBanner } from '../../components/ui';
 import { Icon, type IconName } from '../../components/Icon';
 import { Text } from '../../components/Text';
@@ -20,6 +21,7 @@ export default function ContainerDetailScreen() {
   const styles = useThemedStyles(makeStyles);
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
+  const dialog = useDialog();
   const [container, setContainer] = useState<Container | null>(null);
   const [inspect, setInspect] = useState<ContainerInspect | null>(null);
   const [busy, setBusy] = useState(false);
@@ -62,7 +64,7 @@ export default function ContainerDetailScreen() {
       await action();
       setTimeout(() => void load(), 1200);
     } catch (e) {
-      Alert.alert(t('actionFailed'), e instanceof Error ? e.message : String(e));
+      dialog.alert({ title: t('actionFailed'), message: e instanceof Error ? e.message : String(e), tone: 'error' });
     } finally {
       setBusy(false);
     }
@@ -125,14 +127,13 @@ export default function ContainerDetailScreen() {
             variant="danger"
             disabled={busy}
             onPress={() =>
-              Alert.alert(t('confirmStopTitle', { name: container.name }), '', [
-                { text: t('common_cancel'), style: 'cancel' },
-                {
-                  text: t('common_stop'),
-                  style: 'destructive',
-                  onPress: () => void runAction(() => client!.stopContainer(container.id)),
-                },
-              ])
+              dialog.confirm({
+                title: t('confirmStopTitle', { name: container.name }),
+                message: t('confirmStopMessage'),
+                confirmLabel: t('common_stop'),
+                destructive: true,
+                onConfirm: () => void runAction(() => client!.stopContainer(container.id)),
+              })
             }
           />
         ) : (

@@ -28,7 +28,8 @@
       "expo-secure-store",
       "expo-router",
       "expo-localization",
-      "./plugins/withCleartextTraffic"
+      "./plugins/withCleartextTraffic",
+      "expo-background-task"
     ],
     "extra": {
       "router": {},

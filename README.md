@@ -29,6 +29,7 @@ and no telemetry**; your usage is never tracked.
 - **Live resource usage**: CPU and memory on container cards, stack totals on stack cards and a usage card on container details (CPU, memory usage/limit, network and disk I/O), polled every 5 s while the screen is focused.
 - **Resources**: Images, volumes and networks per environment with sizes and counts; delete single items (name-confirm) and prune unused images, volumes or networks.
 - **Search**: Filter containers (name or image), stacks and resources as you type.
+- **Background alerts**: Optional local notifications when a watched environment becomes unreachable, or a watched stack/container stops. Checked in the background about every 15 minutes (Android WorkManager); no cloud service involved. Configure per environment, stack and container under Settings → Notifications, with a test-notification button.
 - **Activity log**: Per-environment log of Docker events (start, stop, exit, restart, update, OOM, health …) with colour-coded actions, search by container and paging. Open it from the dashboard header or a container's page.
 - **Compose stacks**: Browse compose stacks per environment with container states and pending updates. Deploy (optionally pulling images, building and force-recreating), restart and delete stacks, and create new Compose stacks from the app – including environment variables, with secrets masked.
 - **Start / Stop / Restart**: Immediate container lifecycle controls with safety confirmation on stop.
@@ -130,6 +131,7 @@ src/
     container/[id].tsx    # Container details and actions
     logs/[id].tsx         # Container log viewer
     activity.tsx          # Activity log (Docker events) for the current environment
+    notifications.tsx     # Background alerts: rules per environment, stack and container
     create-stack.tsx      # Create a new Compose stack
     (tabs)/               # Bottom tabs
       _layout.tsx         # Tab bar, icons and header options

@@ -108,8 +108,10 @@ function isActive(state: string): boolean {
 
 /**
  * Sammenligner forrige og nytt øyeblikksbilde og returnerer varslene som skal
- * sendes. Første gang en miljø/container/stack ses (eller etter at miljøet har
- * vært nede) er alltid en baseline – da sendes ingen varsel.
+ * sendes. Varsel sendes når et overvåket mål går fra oppe til nede – også når
+ * målet allerede er nede ved første sjekk (eller når regelen nettopp er slått
+ * på og øyeblikksbildet mangler målet). Når målet er nede i to sjekker på rad,
+ * varsles det bare én gang; det må ha vært oppe igjen for å gi nytt varsel.
  */
 export function diffNotifications(
   prev: NotifySnapshot | null,
@@ -125,17 +127,19 @@ export function diffNotifications(
     const old = prev?.[envId];
     const envName = envNames[envId] || envId;
 
-    // Miljø gikk fra online til utilgjengelig.
-    if (old && old.online && !cur.online && rules.envOffline.includes(envId)) {
+    // Miljø gikk fra online (eller ukjent) til utilgjengelig.
+    if ((old === undefined || old.online) && !cur.online && rules.envOffline.includes(envId)) {
       out.push({ title: translate(lang, 'notify_titleEnvDown'), body: envName });
     }
 
     // Containere som overvåkes og gikk fra aktiv til ikke-aktiv.
     for (const [id, c] of Object.entries(cur.containers)) {
       if (!rules.containers.includes(ruleKey(envId, id))) continue;
+      // Ukjent forrige tilstand regnes som «var oppe», så en container som
+      // allerede står stille når regelen slås på, gir ett varsel.
       const before = old?.containers?.[id]?.state;
-      if (before === undefined) continue;
-      if (isActive(before) && !isActive(c.state)) {
+      const wasActive = before === undefined || isActive(before);
+      if (wasActive && !isActive(c.state)) {
         out.push({
           title: translate(lang, 'notify_titleContainerStopped'),
           body: `${c.name} · ${containerStateLabel(c.state, lang)}`,
@@ -147,8 +151,7 @@ export function diffNotifications(
     for (const [name, status] of Object.entries(cur.stacks)) {
       if (!rules.stacks.includes(ruleKey(envId, name))) continue;
       const before = old?.stacks?.[name];
-      if (before === undefined) continue;
-      if (before !== 'stopped' && status === 'stopped') {
+      if ((before === undefined || before !== 'stopped') && status === 'stopped') {
         out.push({ title: translate(lang, 'notify_titleStackStopped'), body: name });
       }
     }

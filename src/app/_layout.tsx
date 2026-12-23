@@ -1,11 +1,11 @@
 import React from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { View } from 'react-native';
+import { AppState, View } from 'react-native';
 import { useFonts } from 'expo-font';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { SettingsProvider, useSettings } from '../state/SettingsContext';
-import { initBackgroundNotifications } from '../state/notifications';
+import { initBackgroundNotifications, runNotificationCheck } from '../state/notifications';
 import { DialogProvider } from '../components/Dialog';
 import { font } from '../theme';
 import { useTheme } from '../theme/styles';
@@ -37,6 +37,13 @@ function Root({ fontsLoaded, fontError }: { fontsLoaded: boolean; fontError: Err
   React.useEffect(() => {
     if (!ready) return;
     void initBackgroundNotifications();
+    // Også sjekk når appen åpnes / kommer tilbake til forgrunnen, så varsler ikke
+    // blir liggende til neste bakgrunnskjøring (WorkManager kjører ikke i forgrunnen).
+    void runNotificationCheck();
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void runNotificationCheck();
+    });
+    return () => sub.remove();
   }, [ready]);
 
   React.useEffect(() => {

@@ -10,11 +10,14 @@ import { Icon } from '../components/Icon';
 import { Text } from '../components/Text';
 import { useSettings } from '../state/SettingsContext';
 import {
+  clearNotifySnapshot,
   ensureNotificationChannel,
   loadLastChecked,
   loadNotifyRules,
   registerNotificationTask,
   requestNotificationPermission,
+  resetSnapshotForTarget,
+  runNotificationCheck,
   saveNotifyRules,
   sendTestNotification,
   unregisterNotificationTask,
@@ -61,6 +64,7 @@ export default function NotificationsScreen() {
   const [loadingEnv, setLoadingEnv] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [testing, setTesting] = useState(false);
+  const [checking, setChecking] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [environmentsLoading, setEnvironmentsLoading] = useState(false);
 
@@ -154,7 +158,51 @@ export default function NotificationsScreen() {
       });
       return;
     }
+    // Nytt utgangspunkt: overvåkede mål som allerede er nede gir varsel på neste sjekk.
+    await clearNotifySnapshot();
     await updateRules({ ...rules, enabled: true });
+  }
+
+  /** Slår av/på en regel. Når en regel slås på, glemmes forrige tilstand for målet. */
+  function toggleRule(
+    field: 'envOffline' | 'stacks' | 'containers',
+    key: string,
+    targetKind: 'env' | 'stack' | 'container',
+    target?: string,
+  ) {
+    if (!envId) return;
+    const nextList = toggleIn(rules[field], key);
+    const added = nextList.includes(key);
+    void (async () => {
+      await updateRules({ ...rules, [field]: nextList });
+      if (added) await resetSnapshotForTarget(envId, targetKind, target);
+    })();
+  }
+
+  async function onCheckNow() {
+    setChecking(true);
+    try {
+      const messages = await runNotificationCheck();
+      setLastChecked(await loadLastChecked());
+      dialog.alert({
+        title: t('notify_checkDoneTitle'),
+        message:
+          messages.length === 0
+            ? t('notify_checkResult_none')
+            : messages.length === 1
+              ? t('notify_checkResult_one', { n: 1 })
+              : t('notify_checkResult_other', { n: messages.length }),
+        tone: messages.length > 0 ? 'success' : 'default',
+      });
+    } catch (e) {
+      dialog.alert({
+        title: t('actionFailed'),
+        message: e instanceof Error ? e.message : String(e),
+        tone: 'error',
+      });
+    } finally {
+      setChecking(false);
+    }
   }
 
   async function onTestNotification() {
@@ -225,16 +273,29 @@ export default function NotificationsScreen() {
           {checkedText ? (
             <Text style={styles.meta}>{t('notify_lastChecked', { time: checkedText })}</Text>
           ) : null}
-          <Button
-            label={t('notify_test')}
-            icon="bell"
-            variant="secondary"
-            small
-            loading={testing}
-            onPress={() => void onTestNotification()}
-            style={{ marginTop: 2 }}
-            testID="notify-test"
-          />
+          <View style={styles.buttonRow}>
+            <Button
+              label={t('notify_test')}
+              icon="bell"
+              variant="secondary"
+              small
+              loading={testing}
+              onPress={() => void onTestNotification()}
+              style={styles.buttonCol}
+              testID="notify-test"
+            />
+            <Button
+              label={t('notify_checkNow')}
+              icon="refresh"
+              variant="secondary"
+              small
+              loading={checking}
+              disabled={!rules.enabled || checking}
+              onPress={() => void onCheckNow()}
+              style={styles.buttonCol}
+              testID="notify-check-now"
+            />
+          </View>
         </View>
 
         {error ? <ErrorBanner message={error} onRetry={() => void loadEnv()} /> : null}
@@ -253,7 +314,7 @@ export default function NotificationsScreen() {
               value={!!envId && rules.envOffline.includes(envId)}
               disabled={!envId}
               onValueChange={() => {
-                if (envId) void updateRules({ ...rules, envOffline: toggleIn(rules.envOffline, envId) });
+                if (envId) toggleRule('envOffline', envId, 'env');
               }}
               trackColor={trackColor}
               thumbColor={colors.text}
@@ -284,7 +345,7 @@ export default function NotificationsScreen() {
                       value={!!key && rules.stacks.includes(key)}
                       disabled={!key}
                       onValueChange={() => {
-                        if (key) void updateRules({ ...rules, stacks: toggleIn(rules.stacks, key) });
+                        if (key) toggleRule('stacks', key, 'stack', s.name);
                       }}
                       trackColor={trackColor}
                       thumbColor={colors.text}
@@ -318,9 +379,7 @@ export default function NotificationsScreen() {
                       value={!!key && rules.containers.includes(key)}
                       disabled={!key}
                       onValueChange={() => {
-                        if (key) {
-                          void updateRules({ ...rules, containers: toggleIn(rules.containers, key) });
-                        }
+                        if (key) toggleRule('containers', key, 'container', c.id);
                       }}
                       trackColor={trackColor}
                       thumbColor={colors.text}
@@ -352,6 +411,8 @@ const makeStyles = (colors: Palette) =>
     masterRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     masterTitle: { color: colors.text, fontSize: 14, fontWeight: '700', flex: 1 },
     note: { color: colors.textDim, fontSize: 11, lineHeight: 16 },
+    buttonRow: { flexDirection: 'row', gap: 8, marginTop: 2 },
+    buttonCol: { flex: 1 },
     meta: { color: colors.textMuted, fontSize: 10.5 },
     muted: { color: colors.textDim, fontSize: 12, paddingHorizontal: 2 },
     section: { gap: 6 },

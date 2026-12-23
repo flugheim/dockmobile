@@ -344,7 +344,7 @@ const en = {
   nav_notifications: "Notifications",
   settings_notifications: "Notifications",
   notify_masterTitle: "Background alerts",
-  notify_masterNote: "Checks your Dockhand server in the background about every 15 minutes and notifies when a watched environment, stack or container goes down. Android may delay checks, and stops them if the app is force-closed.",
+  notify_masterNote: "Checks your Dockhand server in the background about every 15 minutes and notifies when a watched environment, stack or container goes down. Android may delay checks, and stops them if the app is force-closed. Use \"Check now\" to run a check immediately.",
   notify_envOffline: "Notify when this environment is unreachable",
   notify_stacksTitle: "Notify when a stack stops",
   notify_containersTitle: "Notify when a container stops",
@@ -357,6 +357,13 @@ const en = {
   notify_titleEnvDown: "Environment unreachable",
   notify_titleContainerStopped: "Container stopped",
   notify_titleStackStopped: "Stack stopped",
+
+  // Varsler: sjekk nå
+  notify_checkNow: "Check now",
+  notify_checkDoneTitle: "Check complete",
+  notify_checkResult_none: "No changes – everything watched is up.",
+  notify_checkResult_one: "1 alert sent.",
+  notify_checkResult_other: "{n} alerts sent.",
 
 } as const;
 
@@ -682,7 +689,7 @@ const nb: Record<TransKey, string> = {
   nav_notifications: "Varsler",
   settings_notifications: "Varsler",
   notify_masterTitle: "Bakgrunnsvarsler",
-  notify_masterNote: "Sjekker Dockhand-serveren i bakgrunnen omtrent hvert 15. minutt og varsler når et overvåket miljø, en stack eller en container går ned. Android kan utsette sjekkene, og stopper dem hvis appen tvangslukkes.",
+  notify_masterNote: "Sjekker Dockhand-serveren i bakgrunnen omtrent hvert 15. minutt og varsler når et overvåket miljø, en stack eller en container går ned. Android kan utsette sjekkene, og stopper dem hvis appen tvangslukkes. Bruk «Sjekk nå» for å kjøre en sjekk med en gang.",
   notify_envOffline: "Varsle når dette miljøet er utilgjengelig",
   notify_stacksTitle: "Varsle når en stack stopper",
   notify_containersTitle: "Varsle når en container stopper",
@@ -695,6 +702,13 @@ const nb: Record<TransKey, string> = {
   notify_titleEnvDown: "Miljøet er utilgjengelig",
   notify_titleContainerStopped: "Container stoppet",
   notify_titleStackStopped: "Stack stoppet",
+
+  // Varsler: sjekk nå
+  notify_checkNow: "Sjekk nå",
+  notify_checkDoneTitle: "Sjekk fullført",
+  notify_checkResult_none: "Ingen endringer – alt overvåket er oppe.",
+  notify_checkResult_one: "1 varsel sendt.",
+  notify_checkResult_other: "{n} varsler sendt.",
 
 };
 
@@ -998,7 +1012,7 @@ const es: Record<TransKey, string> = {
   nav_notifications: "Notificaciones",
   settings_notifications: "Notificaciones",
   notify_masterTitle: "Alertas en segundo plano",
-  notify_masterNote: "Comprueba tu servidor Dockhand en segundo plano cada 15 minutos aproximadamente y avisa cuando un entorno, stack o contenedor vigilado deja de funcionar. Android puede retrasar las comprobaciones y las detiene si la app se cierra a la fuerza.",
+  notify_masterNote: "Comprueba tu servidor Dockhand en segundo plano cada 15 minutos aproximadamente y avisa cuando un entorno, stack o contenedor vigilado deja de funcionar. Android puede retrasar las comprobaciones y las detiene si la app se cierra a la fuerza. Usa «Comprobar ahora» para ejecutar una comprobación de inmediato.",
   notify_envOffline: "Avisar cuando este entorno no esté disponible",
   notify_stacksTitle: "Avisar cuando se detiene un stack",
   notify_containersTitle: "Avisar cuando se detiene un contenedor",
@@ -1011,6 +1025,13 @@ const es: Record<TransKey, string> = {
   notify_titleEnvDown: "Entorno inaccesible",
   notify_titleContainerStopped: "Contenedor detenido",
   notify_titleStackStopped: "Stack detenido",
+
+  // Varsler: sjekk nå
+  notify_checkNow: "Comprobar ahora",
+  notify_checkDoneTitle: "Comprobación completada",
+  notify_checkResult_none: "Sin cambios: todo lo vigilado está activo.",
+  notify_checkResult_one: "1 alerta enviada.",
+  notify_checkResult_other: "{n} alertas enviadas.",
 
 };
 const fr: Record<TransKey, string> = {
@@ -1313,7 +1334,7 @@ const fr: Record<TransKey, string> = {
   nav_notifications: "Notifications",
   settings_notifications: "Notifications",
   notify_masterTitle: "Alertes en arrière-plan",
-  notify_masterNote: "Vérifie votre serveur Dockhand en arrière-plan toutes les 15 minutes environ et vous avertit lorsqu’un environnement, un stack ou un conteneur surveillé tombe. Android peut retarder les vérifications et les arrête si l’application est fermée de force.",
+  notify_masterNote: "Vérifie votre serveur Dockhand en arrière-plan toutes les 15 minutes environ et vous avertit lorsqu’un environnement, un stack ou un conteneur surveillé tombe. Android peut retarder les vérifications et les arrête si l’application est fermée de force. Utilisez « Vérifier maintenant » pour lancer une vérification immédiate.",
   notify_envOffline: "Avertir lorsque cet environnement est injoignable",
   notify_stacksTitle: "Avertir lorsqu’un stack s’arrête",
   notify_containersTitle: "Avertir lorsqu’un conteneur s’arrête",
@@ -1326,6 +1347,13 @@ const fr: Record<TransKey, string> = {
   notify_titleEnvDown: "Environnement injoignable",
   notify_titleContainerStopped: "Conteneur arrêté",
   notify_titleStackStopped: "Stack arrêté",
+
+  // Varsler: sjekk nå
+  notify_checkNow: "Vérifier maintenant",
+  notify_checkDoneTitle: "Vérification terminée",
+  notify_checkResult_none: "Aucun changement : tout ce qui est surveillé fonctionne.",
+  notify_checkResult_one: "1 alerte envoyée.",
+  notify_checkResult_other: "{n} alertes envoyées.",
 
 };
 export { en, nb };

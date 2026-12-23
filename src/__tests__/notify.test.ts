@@ -54,7 +54,7 @@ const offRules = rules({ envOffline: ['e1'] });
 const offlineNext = snap({ e1: { online: false, containers: {}, stacks: {} } });
 const envDown = diffNotifications(snap(), offlineNext, offRules, 'en', names);
 check('miljø: online -> offline gir ett varsel', envDown.length === 1 && envDown[0].title === 'Environment unreachable' && envDown[0].body === 'Servarr');
-check('miljø: første gang offline gir ingen varsel (baseline)', diffNotifications(null, offlineNext, offRules, 'en', names).length === 0);
+check('miljø: allerede offline ved første sjekk gir ett varsel', diffNotifications(null, offlineNext, offRules, 'en', names).length === 1);
 check('miljø: fortsatt offline gjentar ikke', diffNotifications(offlineNext, offlineNext, offRules, 'en', names).length === 0);
 check('miljø: tilbake online gir ingen varsel', diffNotifications(offlineNext, snap(), offRules, 'en', names).length === 0);
 check('miljø: uten regel ingen varsel', diffNotifications(snap(), offlineNext, rules(), 'en', names).length === 0);
@@ -65,7 +65,8 @@ const exited = snap({ e1: { online: true, containers: { c1: { name: 'web', state
 const cDown = diffNotifications(snap(), exited, cRules, 'en', names);
 check('container: running -> exited gir varsel', cDown.length === 1 && cDown[0].title === 'Container stopped' && cDown[0].body === 'web · Stopped');
 check('container: norsk tekst', diffNotifications(snap(), exited, cRules, 'nb', names)[0]?.title === 'Container stoppet');
-check('container: første observasjon er baseline', diffNotifications(null, exited, cRules, 'en', names).length === 0);
+check('container: allerede stoppet ved første sjekk gir ett varsel', diffNotifications(null, exited, cRules, 'en', names).length === 1);
+check('container: kjørende ved første sjekk gir ingen varsel', diffNotifications(null, snap(), cRules, 'en', names).length === 0);
 check('container: fortsatt stoppet gjentar ikke', diffNotifications(exited, exited, cRules, 'en', names).length === 0);
 check('container: start igjen gir ingen varsel', diffNotifications(exited, snap(), cRules, 'en', names).length === 0);
 const paused = snap({ e1: { online: true, containers: { c1: { name: 'web', state: 'paused' } }, stacks: {} } });
@@ -81,7 +82,8 @@ check('stack: running -> stopped gir varsel', sDown.length === 1 && sDown[0].tit
 const partial = snap({ e1: { online: true, containers: {}, stacks: { media: 'partial' } } });
 check('stack: partial -> stopped gir varsel', diffNotifications(partial, stackStopped, sRules, 'en', names).length === 1);
 check('stack: fortsatt stoppet gjentar ikke', diffNotifications(stackStopped, stackStopped, sRules, 'en', names).length === 0);
-check('stack: første observasjon er baseline', diffNotifications(null, stackStopped, sRules, 'en', names).length === 0);
+check('stack: allerede stoppet ved første sjekk gir ett varsel', diffNotifications(null, stackStopped, sRules, 'en', names).length === 1);
+check('stack: kjørende ved første sjekk gir ingen varsel', diffNotifications(null, snap(), sRules, 'en', names).length === 0);
 
 // Flere regler samtidig
 const all = rules({ envOffline: ['e1'], containers: [ruleKey('e1', 'c1')], stacks: [ruleKey('e1', 'media')] });

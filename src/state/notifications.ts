@@ -71,6 +71,36 @@ export async function loadLastChecked(): Promise<string | null> {
   }
 }
 
+/** Glemmer hele øyeblikksbildet – neste sjekk varsler for alt som er nede nå. */
+export async function clearNotifySnapshot(): Promise<void> {
+  try {
+    await AsyncStorage.removeItem(KEY_SNAPSHOT);
+  } catch {
+    // ignorer
+  }
+}
+
+/**
+ * Fjerner forrige tilstand for ett mål (eller setter miljøet til «online»), slik
+ * at neste sjekk varsler hvis målet er nede allerede når regelen slås på.
+ */
+export async function resetSnapshotForTarget(
+  envId: string,
+  kind: 'env' | 'stack' | 'container',
+  target?: string,
+): Promise<void> {
+  try {
+    const snap = parseSnapshot(await AsyncStorage.getItem(KEY_SNAPSHOT));
+    if (!snap || !snap[envId]) return;
+    if (kind === 'env') snap[envId].online = true;
+    else if (kind === 'stack' && target) delete snap[envId].stacks[target];
+    else if (kind === 'container' && target) delete snap[envId].containers[target];
+    await AsyncStorage.setItem(KEY_SNAPSHOT, JSON.stringify(snap));
+  } catch {
+    // ignorer
+  }
+}
+
 // ---- Kanal, tillatelse og testvarsel ---------------------------------------
 
 export async function ensureNotificationChannel(): Promise<void> {
@@ -156,7 +186,19 @@ async function currentLang(): Promise<AppLang> {
  * Henter status for alle overvåkede miljøer, sammenligner med forrige
  * øyeblikksbilde og sender lokale varsler. Lagrer nytt øyeblikksbilde.
  */
-export async function runNotificationCheck(): Promise<NotifyMessage[]> {
+let checkInFlight: Promise<NotifyMessage[]> | null = null;
+
+/** Kjører en sjekk nå. Samtidige kall deler samme kjøring (unngår doble varsler). */
+export function runNotificationCheck(): Promise<NotifyMessage[]> {
+  if (!checkInFlight) {
+    checkInFlight = doNotificationCheck().finally(() => {
+      checkInFlight = null;
+    });
+  }
+  return checkInFlight;
+}
+
+async function doNotificationCheck(): Promise<NotifyMessage[]> {
   const rules = await loadNotifyRules();
   if (!rules.enabled) return [];
 

@@ -184,7 +184,7 @@ npm test            # Client normalization, i18n parity and palette tests
 
 DockMobile is developed with substantial assistance from large language models (LLMs)
 for code generation, refactoring and debugging. All changes are reviewed, type-checked
-and tested by the maintainer before release. We believe in transparency: the full
+and tested by the maintainer before release. I believe in transparency: the full
 source code, commit history and build process are open for inspection, and the
 project is MIT-licensed. If you spot anything questionable or have concerns about
 any part of the code, please open an issue.

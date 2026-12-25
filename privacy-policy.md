@@ -17,7 +17,7 @@ does not collect, store, transmit, or share any personal data.
   device only.
 - The app does not use advertising, tracking, or crash-reporting SDKs.
 
-## Data we do NOT collect
+## Data not collected
 
 - No account or profile data.
 - No usage analytics or telemetry.

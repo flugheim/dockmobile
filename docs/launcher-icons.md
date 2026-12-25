@@ -10,25 +10,54 @@
   - **monochrome** layer: `assets/android-icon-monochrome.png` (Android 13+ themed icons)
 - `AndroidManifest.xml` uses `android:icon="@mipmap/ic_launcher"` and
   `android:roundIcon="@mipmap/ic_launcher_round"`. Nothing in this setup has been changed
-  for the dark-mode artwork below.
+  for the alternate icon below.
 
-## Alternate dark-mode artwork (stored, not wired)
+## Alternate dark icon (adaptive layers, not wired to the launcher)
 
-`assets/icon-dark.png` is a contributor-supplied alternate dark treatment
-(1024×1024 PNG, opaque RGB, no alpha; deeper charcoal/navy background with a rounded
-square frame and glow, brighter cyan/blue “D” mark with bar-chart container tiles, pale
-phone frame, green status dot).
+The revised contributor artwork (`DockMobile_Adaptive_Icon_Refresh.zip`) is stored as a
+second, separate adaptive icon – the default icon stays as it is.
 
-Review notes for anyone who wants to use it later:
+- **Layer sources:** `assets/android-icon-alt-foreground.png` (1024×1024 RGBA, transparent
+  foreground) and `assets/android-icon-alt-background.png` (1024×1024, solid `#0B1D3A`).
+  Composite preview: `assets/icon-dark.png`.
+- **Android resources:** `mipmap-anydpi-v26/ic_launcher_alt.xml` and
+  `ic_launcher_alt_round.xml` reference
+  - `@mipmap/ic_launcher_alt_background`
+  - `@mipmap/ic_launcher_alt_foreground`
+  - `@mipmap/ic_launcher_monochrome` (the **existing** monochrome layer, unchanged)
+- Layer bitmaps exist for `mdpi`/`hdpi`/`xhdpi`/`xxhdpi`/`xxxhdpi` at 108/162/216/324/432 px
+  (`ic_launcher_alt_foreground.png`, `ic_launcher_alt_background.png` in each `mipmap-*`).
+- The default `ic_launcher`/`ic_launcher_round` resources, `AndroidManifest.xml` and
+  `app.json` are untouched. The alternate icon is not referenced by the manifest yet.
 
-- It is **not** an Android adaptive-icon layer set. It is one flat, fully opaque image with
-  a rounded-square frame and glow baked in. Android masks adaptive icons (circle, squircle,
-  …) and parallax-crops them, so the frame/glow would be cut unevenly. To use it as an
-  adaptive icon it first has to be split into a transparent **foreground** (logo inside the
-  66 % safe zone) and a separate **background** layer/colour, exported at 1024×1024.
-- Its visual style (glossy gradients, inner glow, fine bar details) differs from the flat
-  default artwork and may lose the fine lines at 48 dp launcher size.
-- It is therefore kept only as a source asset for now.
+### Safe-zone adjustment
+
+The delivered foreground had its content box at 250–831 × 220–803 px on the 1024 px
+(108 dp) canvas: 61.4 × 61.6 dp, shifted ~3 dp right of centre. Its furthest pixel sat
+37.0 dp from the centre – outside the 66 dp safe-zone circle (radius 33 dp), 0.6 dp past
+the right edge of the 66 dp square, and 0.4 % of its pixels fell outside a 72 dp
+(circular launcher mask) radius. To meet the safe-zone requirement without redrawing
+anything, the foreground was scaled by **0.88 about the canvas centre** when generating
+the assets and density resources. Result: content box 281–793 × 254–768 px
+(54.1 × 54.3 dp, above Android's 48 dp minimum), furthest pixel 32.7 dp from the centre –
+inside the 66 dp safe zone and all launcher masks. Colours, shapes and the two-colour
+brand gradient are unchanged.
+
+### Checks performed
+
+- `./gradlew :app:processDebugResources` compiles the new XML and all resource references.
+- Fresh CI-built APK contains `ic_launcher_alt` and its layers; `aapt2 dump resources`
+  shows the XML referencing `ic_launcher_alt_background`, `ic_launcher_alt_foreground`
+  and the unchanged `ic_launcher_monochrome`; `aapt2 dump badging` still reports the
+  default launcher icon.
+- Rendered the composite from the generated resources at 48, 72 and 96 dp with circular
+  and squircle masks (same crop as Android's 72 dp viewport): no clipped edges, logo
+  legible, three tiles read cleanly; also checked at 288 px.
+- Palette: `#0B1D3A` (solid background), `#0A84FF` and `#00D4C7` (smooth linear gradient
+  on the D mark, no noise), `#00D4C7`/`#0A84FF` tiles, `#22D36B` status dot, `#F4FAFF`
+  neutral phone frame. No glow, border, texture, baked launcher mask or gradient noise.
+- Monochrome file is byte-identical to the previous one
+  (`eb4be328…07cd01`); the existing `<monochrome>` reference is kept.
 
 ## Can Android switch the launcher icon automatically with system dark mode?
 
@@ -55,17 +84,18 @@ mode.** Findings for this project (Expo SDK 57, Android-only, committed `android
 
 ## Options
 
-1. **Recommended (no changes):** keep the current adaptive icon + Material You monochrome
-   layer, and keep `assets/icon-dark.png` as an unused brand asset. Zero risk, zero
-   configuration changes.
+1. **Keep as is (current state):** default adaptive icon + Material You monochrome layer
+   remain what the launcher shows; the alternate design is prepared as
+   `@mipmap/ic_launcher_alt` and a source asset, not referenced anywhere. Zero user-facing
+   change.
 2. **Manual switch in the app (“App icon: Default / Dark”):** add a second launcher
-   `<activity-alias>` pointing at a separate adaptive icon
-   (`@mipmap/ic_launcher_dark`, dark background + foreground layers) and toggle aliases
-   from a small native module when the user changes the setting. Could optionally preselect
-   based on `Appearance.getColorScheme()` when the app opens, but the launcher only
-   updates after the app has been opened, some launchers refresh lazily or briefly show a
-   missing icon, and home-screen shortcuts may be affected. Requires splitting the artwork
-   into adaptive layers first. Medium effort + device testing on the launchers in use.
-3. **Single artwork that works in both modes:** redesign the existing adaptive icon
-   layers themselves (not this dark variant), which would change the default icon and is
-   out of scope unless wanted.
+   `<activity-alias>` in the manifest pointing `android:icon` at `@mipmap/ic_launcher_alt`
+   (and `roundIcon` at `ic_launcher_alt_round`), keep the existing activity for the default
+   icon, and toggle the aliases from a small native module when the user changes the
+   setting. For API 24–25 (minSdk 24) a legacy `mipmap-*/ic_launcher_alt.png` bitmap is
+   needed as fallback. Could optionally preselect based on `Appearance.getColorScheme()`
+   when the app opens, but the launcher only updates after the app has been opened, some
+   launchers refresh lazily or briefly show a missing icon, and home-screen shortcuts may
+   be affected. Medium effort + device testing on the launchers in use.
+3. **Make it the default:** replace the default adaptive icon layers with the alternate
+   ones (changes the icon everyone sees – not requested).

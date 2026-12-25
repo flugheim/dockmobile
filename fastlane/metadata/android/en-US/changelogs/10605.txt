@@ -1,0 +1,4 @@
+1.6.5
+- Themed popups that match the app theme and font.
+- Fix: the changelog dialog scrolls again.
+- Alternate icon artwork added (default launcher icon unchanged).

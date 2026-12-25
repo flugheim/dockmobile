@@ -1,0 +1,4 @@
+1.6.5
+- Popup-dialoger følger nå appens tema og font.
+- Fiks: endringsloggen kan rulles igjen.
+- Nytt alternativt ikon-artwork (standardikonet er uendret).

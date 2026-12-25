@@ -1,4 +1,9 @@
-export const CHANGELOG = `1.6.4
+export const CHANGELOG = `1.6.5
+- Themed popups: confirmations and messages (Update all, stop, restart, prune, delete, remove connection, errors and the changelog) now use the app theme and font instead of the system dialog.
+- Fix: the changelog dialog scrolls again.
+- Added alternate DockMobile icon artwork as a separate adaptive icon; the default launcher icon and Material You themed icon are unchanged.
+
+1.6.4
 - New Resources tab: images, volumes and networks per environment, with sizes, single-item delete (name confirmation) and pruning of unused items.
 - Live resource usage: CPU and memory on container and stack cards; a Usage card on container details (CPU, memory, network and disk I/O), updated every 5 seconds.
 - Activity log: per-environment Docker events (start, stop, exit, restart, update, OOM, health …) with search and paging. Open it from the Environments header or a container page.

@@ -2,7 +2,7 @@
   "expo": {
     "name": "DockMobile",
     "slug": "dockhand-app",
-    "version": "1.6.4",
+    "version": "1.6.5",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "dockhand",
@@ -12,7 +12,7 @@
     },
     "android": {
       "package": "no.flugheim.dockmobile",
-      "versionCode": 10604,
+      "versionCode": 10605,
       "adaptiveIcon": {
         "backgroundColor": "#0B1D3A",
         "foregroundImage": "./assets/android-icon-foreground.png",

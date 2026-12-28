@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Lar appen stole på både system-CA-er og brukerinstallerte CA-er (egne
+  sertifikater installert via Sikkerhet → "Trusted Credentials" → "User").
+  Android ignorerer bruker-CA-er som standard, så uten dette nekter appen
+  HTTPS-tilkoblinger til Dockhand-servere med eget/egensignert sertifikat.
+
+  Merk: når networkSecurityConfig er satt, overstyrer den android:usesCleartextTraffic.
+  cleartextTrafficPermitted="true" holder derfor vanlig HTTP i lokalnett i gang.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system"/>
+            <certificates src="user"/>
+        </trust-anchors>
+    </base-config>
+</network-security-config>

@@ -5,7 +5,6 @@
     "version": "1.6.5",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "scheme": "dockhand",
     "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": true

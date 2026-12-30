@@ -26,6 +26,10 @@ const en = {
   connect_failedPrefix: 'Could not connect: ',
   connect_httpWarning:
     'HTTP is unencrypted: the address, token and data are sent in plain text. Use HTTPS whenever possible.',
+  connect_allowInsecureHttp:
+    'Allow insecure HTTP (unencrypted, LAN only)',
+  connect_requireHttps:
+    'HTTP is disabled by default. Use an https:// address or enable "Allow insecure HTTP" below.',
 
   // Navigasjon
   nav_environments: 'Environments',
@@ -357,6 +361,10 @@ const nb: Record<TransKey, string> = {
   connect_failedPrefix: 'Kunne ikke koble til: ',
   connect_httpWarning:
     'HTTP er ukryptert: adresse, token og data sendes i klartekst. Bruk HTTPS når det er mulig.',
+  connect_allowInsecureHttp:
+    'Tillat usikker HTTP (ukryptert, kun lokalnett)',
+  connect_requireHttps:
+    'HTTP er avslått som standard. Bruk en https://-adresse eller slå på «Tillat usikker HTTP» nedenfor.',
 
   nav_environments: 'Miljøer',
   nav_containers: 'Containere',
@@ -673,6 +681,8 @@ const es: Record<TransKey, string> = {
   connect_noEnvironments: "Conectado, pero no hay entornos para mostrar.",
   connect_failedPrefix: "No se pudo conectar: ",
   connect_httpWarning: "HTTP no está cifrado: la dirección, el token y los datos se envían en texto sin formato. Utilice HTTPS siempre que sea posible.",
+  connect_allowInsecureHttp: "Permitir HTTP no seguro (sin cifrar, solo LAN)",
+  connect_requireHttps: "HTTP está deshabilitado de forma predeterminada. Use una dirección https:// o active «Permitir HTTP no seguro» a continuación.",
   nav_environments: "Entornos",
   nav_containers: "Contenedores",
   nav_container: "Contenedor",
@@ -969,7 +979,9 @@ const fr: Record<TransKey, string> = {
   connect_missingToken: "Collez un jeton API (commence par dh_).",
   connect_noEnvironments: "Connecté, mais aucun environnement à afficher.",
   connect_failedPrefix: "Impossible de se connecter : ",
-  connect_httpWarning: "HTTP n'est pas crypté : l'adresse, le jeton et les données sont envoyés en texte brut. Utilisez HTTPS autant que possible.",
+  connect_httpWarning: "HTTP n'est pas crypté : l'adresse, le jeton et les données sont envoyés en texte brut. Utilisez HTTPS autant que possible.",
+  connect_allowInsecureHttp: "Autoriser le HTTP non sécurisé (non chiffré, LAN uniquement)",
+  connect_requireHttps: "Les connexions HTTP sont désactivées par défaut. Utilisez une adresse https:// ou activez « Autoriser le HTTP non sécurisé » ci-dessous.",
   nav_environments: "Environnements",
   nav_containers: "Conteneurs",
   nav_container: "Conteneur",

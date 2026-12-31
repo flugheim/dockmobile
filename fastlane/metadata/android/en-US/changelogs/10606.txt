@@ -1,0 +1,3 @@
+1.6.6
+- Trust user-installed CA certificates for HTTPS.
+- Plain HTTP now requires an explicit opt-in.

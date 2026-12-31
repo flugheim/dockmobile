@@ -1,0 +1,3 @@
+1.6.6
+- Stoler på brukerinstallerte CA-sertifikater for HTTPS.
+- Vanlig HTTP krever nå et eksplisitt valg.

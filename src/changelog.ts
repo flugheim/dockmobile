@@ -1,4 +1,8 @@
-export const CHANGELOG = `1.6.5
+export const CHANGELOG = `1.6.6
+- Custom CA support: the app now trusts user-installed CA certificates (Settings → Trusted credentials → User), so HTTPS to a Dockhand server with your own or a self-signed certificate works.
+- Safer connections: plain HTTP now requires enabling "Allow insecure HTTP", so the API token is never sent unencrypted by mistake.
+
+1.6.5
 - Themed popups: confirmations and messages (Update all, stop, restart, prune, delete, remove connection, errors and the changelog) now use the app theme and font instead of the system dialog.
 - Fix: the changelog dialog scrolls again.
 - Added alternate DockMobile icon artwork as a separate adaptive icon; the default launcher icon and Material You themed icon are unchanged.

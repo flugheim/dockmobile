@@ -73,12 +73,15 @@ and no telemetry**; your usage is never tracked.
 
 ## Screenshots
 
-<!-- Drop PNG/JPG files into the screenshots/ folder and reference them below. -->
-<!-- Example: ![Dashboard](screenshots/dashboard.png) -->
+_Click any image to view it full size._
 
-| Dashboard | Containers | Stacks |
+| | | |
 |---|---|---|
-| ![Dashboard](screenshots/dashboard.png) | ![Containers](screenshots/containers.png) | ![Stacks](screenshots/stacks.png) |
+| <b>Connect</b><br><img src="screenshots/01-connect.png" width="230"> | <b>Dashboard</b><br><img src="screenshots/02-dashboard.png" width="230"> | <b>Containers</b><br><img src="screenshots/03-containers-production.png" width="230"> |
+| <b>Container details</b><br><img src="screenshots/04-container-detail.png" width="230"> | <b>Logs</b><br><img src="screenshots/05-logs.png" width="230"> | <b>Stacks</b><br><img src="screenshots/06-stacks.png" width="230"> |
+| <b>Resources (images)</b><br><img src="screenshots/07-resources-images.png" width="230"> | <b>Activity log</b><br><img src="screenshots/09-activity.png" width="230"> | <b>Settings</b><br><img src="screenshots/08-settings.png" width="230"> |
+| <b>Server info</b><br><img src="screenshots/10-server-info.png" width="230"> | <b>Containers (Home Lab env)</b><br><img src="screenshots/03b-containers-homelab.png" width="230"> | <b>Resources (volumes)</b><br><img src="screenshots/07b-resources-volumes.png" width="230"> |
+| <b>Container details (scrolled)</b><br><img src="screenshots/04b-container-detail-scrolled.png" width="230"> | <b>Settings (themes)</b><br><img src="screenshots/08b-settings-themes.png" width="230"> | <b>Activity log (API)</b><br><img src="screenshots/09b-activity-api.png" width="230"> |
 
 ## Download & Releases
 

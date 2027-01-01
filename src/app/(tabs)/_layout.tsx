@@ -9,7 +9,7 @@ import { useTheme } from '../../theme/styles';
 /** Ikon for en fane, med samme Nerd Font-glyfer som resten av appen. */
 const tabIcon = (name: IconName) => {
   function TabBarIcon({ color, size }: { color: ColorValue; size: number }) {
-    return <Icon name={name} size={size ?? 18} color={String(color)} />;
+    return <Icon name={name} size={size ?? 20} color={String(color)} />;
   }
   return TabBarIcon;
 };
@@ -25,6 +25,7 @@ export default function TabsLayout() {
         headerTintColor: colors.text,
         headerShadowVisible: false,
         headerTitleStyle: { fontFamily: font.bold, fontSize: 15 },
+        headerRightContainerStyle: { paddingRight: 12 },
         sceneStyle: { backgroundColor: colors.bg },
         tabBarStyle: {
           backgroundColor: colors.surface,
@@ -32,7 +33,8 @@ export default function TabsLayout() {
         },
         tabBarActiveTintColor: colors.accent,
         tabBarInactiveTintColor: colors.textMuted,
-        tabBarLabelStyle: { fontFamily: font.regular, fontSize: 10 },
+        tabBarLabelStyle: { fontFamily: font.regular, fontSize: 11 },
+        tabBarItemStyle: { paddingVertical: 4 },
       }}
     >
       <Tabs.Screen
